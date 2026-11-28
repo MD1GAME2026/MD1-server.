@@ -14,44 +14,14 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", game: "MD1" });
 });
 
-const coinTypes = [
-  { type: "bronze", count: 500, value: 5 },
-  { type: "silver", count: 100, value: 15 },
-  { type: "gold", count: 50, value: 50 },
-  { type: "rare", count: 10, value: 100 },
-  { type: "diamond", count: 5, value: 500 },
-  { type: "legendary", count: 1, value: 1000 }
-];
-
 const worlds = new Map();
+const MAX_PLAYERS = 100;
 
-function createCoins() {
-  const coins = [];
-
-  for (const item of coinTypes) {
-    for (let i = 0; i < item.count; i++) {
-      coins.push({
-        id: `${item.type}-${i}`,
-        type: item.type,
-        value: item.value,
-        x: Math.random() * 90 - 45,
-        z: Math.random() * 90 - 45
-      });
-    }
+function getWorld(id) {
+  if (!worlds.has(id)) {
+    worlds.set(id, new Map());
   }
-
-  return coins;
-}
-
-function getWorld(serverId) {
-  if (!worlds.has(serverId)) {
-    worlds.set(serverId, {
-      coins: createCoins(),
-      balances: new Map()
-    });
-  }
-
-  return worlds.get(serverId);
+  return worlds.get(id);
 }
 
 function send(ws, data) {
@@ -60,10 +30,10 @@ function send(ws, data) {
   }
 }
 
-function broadcast(serverId, data) {
-  for (const client of wss.clients) {
-    if (client.serverId === serverId) {
-      send(client, data);
+function broadcast(world, data, except = null) {
+  for (const player of world.values()) {
+    if (player.ws !== except) {
+      send(player.ws, data);
     }
   }
 }
@@ -87,51 +57,88 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      ws.serverId = serverId;
-      ws.playerId = playerId;
-
       const world = getWorld(serverId);
 
-      if (!world.balances.has(playerId)) {
-        world.balances.set(playerId, 0);
+      if (world.size >= MAX_PLAYERS && !world.has(playerId)) {
+        send(ws, { type: "error", message: "Server is full" });
+        return;
       }
+
+      if (ws.world && ws.playerId) {
+        ws.world.delete(ws.playerId);
+        broadcast(ws.world, {
+          type: "playerLeft",
+          playerId: ws.playerId
+        });
+      }
+
+      ws.world = world;
+      ws.playerId = playerId;
+
+      const player = {
+        ws,
+        x: 0,
+        y: 0,
+        z: 12,
+        rotation: 0
+      };
+
+      world.set(playerId, player);
 
       send(ws, {
         type: "welcome",
-        coins: world.coins,
-        balance: world.balances.get(playerId)
+        playerId,
+        players: [...world.entries()]
+          .filter(([id]) => id !== playerId)
+          .map(([id, p]) => ({
+            playerId: id,
+            x: p.x,
+            y: p.y,
+            z: p.z,
+            rotation: p.rotation
+          }))
       });
+
+      broadcast(world, {
+        type: "playerJoined",
+        player: {
+          playerId,
+          x: player.x,
+          y: player.y,
+          z: player.z,
+          rotation: player.rotation
+        }
+      }, ws);
     }
 
-    if (message.type === "collect" && ws.serverId && ws.playerId) {
-      const world = getWorld(ws.serverId);
-      const index = world.coins.findIndex(
-        coin => coin.id === message.coinId
-      );
+    if (message.type === "move" && ws.world && ws.playerId) {
+      const player = ws.world.get(ws.playerId);
+      if (!player) return;
 
-      if (index === -1) return;
+      player.x = Number(message.x) || 0;
+      player.y = Number(message.y) || 0;
+      player.z = Number(message.z) || 0;
+      player.rotation = Number(message.rotation) || 0;
 
-      const [coin] = world.coins.splice(index, 1);
-      const balance =
-        (world.balances.get(ws.playerId) || 0) + coin.value;
-
-      world.balances.set(ws.playerId, balance);
-
-      broadcast(ws.serverId, {
-        type: "coinCollected",
-        coinId: coin.id,
+      broadcast(ws.world, {
+        type: "playerMoved",
         playerId: ws.playerId,
-        balance
+        x: player.x,
+        y: player.y,
+        z: player.z,
+        rotation: player.rotation
+      }, ws);
+    }
+  });
+
+  ws.on("close", () => {
+    if (ws.world && ws.playerId) {
+      ws.world.delete(ws.playerId);
+
+      broadcast(ws.world, {
+        type: "playerLeft",
+        playerId: ws.playerId
       });
-
-      if (world.coins.length === 0) {
-        world.coins = createCoins();
-
-        broadcast(ws.serverId, {
-          type: "coinsRespawned",
-          coins: world.coins
-        });
-      }
     }
   });
 });
