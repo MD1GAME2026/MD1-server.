@@ -1305,9 +1305,22 @@ function animate(time){
   );
 }
 
+// ===============================
+// ИЗМЕНЕНИЕ РАЗМЕРА ЭКРАНА
+// ===============================
 
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+});
 // ===============================
 // ЗАПУСК
 // ===============================
 
-connect
+connect();
+requestAnimationFrame(animate);
