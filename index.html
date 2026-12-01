@@ -68,6 +68,7 @@ scene.add(sun);
 
 const obstacles = [];
 const PLAYER_RADIUS = 0.55;
+const MAP_LIMIT = 87.5;
 
 function addObstacle(x,z,width,depth){
   obstacles.push({
@@ -172,12 +173,23 @@ for(let i=0;i<35;i++){
 
 // ПОРТАЛЫ
 const portalColors=[0x22aaff,0xffbb22,0xaa44ff,0x22cc88,0xff4444];
-const portalNames=["ПАРКУР","МАГАЗИН","МИНИ-ИГРЫ","НАБЛЮДЕНИЕ","БОИ"];
+const portalNames=["ПАРКУР","МАГАЗИН","МИНИ-ИГРЫconst portalPositions = [
+  [-14, 0],
+  [14, 0],
+  [0, -14],
+  [0, 14],
+  [14, 14]
+];
 
 portalNames.forEach((name,i)=>{
-  const angle=i*Math.PI*2/5;
-  const x=Math.sin(angle)*18;
-  const z=Math.cos(angle)*18;
+  const [x,z]=portalPositions[i];
+
+  const platform=new THREE.Mesh(
+    new THREE.CylinderGeometry(3.8,3.8,0.25,32),
+    new THREE.MeshStandardMaterial({color:0x777777})
+  );
+  platform.position.set(x,0.02,z);
+  scene.add(platform);
 
   const ring=new THREE.Mesh(
     new THREE.TorusGeometry(2,0.35,12,32),
@@ -189,6 +201,8 @@ portalNames.forEach((name,i)=>{
   );
 
   ring.position.set(x,2.5,z);
+  scene.add(ring);
+});;
   scene.add(ring);
 });
 
@@ -437,14 +451,15 @@ function animate(time){
   if(keys.a) dx-=speed;
   if(keys.d) dx+=speed;
 
-  // ПРОВЕРКА СТОЛКНОВЕНИЙ ПО ОСИ X
-  if(dx && !collidesAt(player.position.x+dx,player.position.z)){
-    player.position.x+=dx;
+  const nextX=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,player.position.x+dx));
+  const nextZ=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,player.position.z+dz));
+
+  if(dx && nextX!==player.position.x && !collidesAt(nextX,player.position.z)){
+    player.position.x=nextX;
   }
 
-  // ПРОВЕРКА СТОЛКНОВЕНИЙ ПО ОСИ Z
-  if(dz && !collidesAt(player.position.x,player.position.z+dz)){
-    player.position.z+=dz;
+  if(dz && nextZ!==player.position.z && !collidesAt(player.position.x,nextZ)){
+    player.position.z=nextZ;
   }
 
   if(dx||dz){
