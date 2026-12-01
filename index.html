@@ -5,1324 +5,503 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>МД1 — 3D-мир</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  overflow:hidden;
-  background:#87ceeb;
-  font-family:Arial,sans-serif;
-}
-
-#hud{
-  position:fixed;
-  top:12px;
-  left:12px;
-  z-index:5;
-  color:white;
-  text-shadow:1px 2px 3px #333;
-}
-
-#hud h2{
-  margin:0 0 8px;
-}
-
-#status{
-  background:#222a;
-  padding:8px;
-  border-radius:10px;
-  font-size:13px;
-}
-
-#help{
-  position:fixed;
-  top:12px;
-  right:12px;
-  background:#222a;
-  color:white;
-  padding:10px;
-  border-radius:10px;
-  font-size:12px;
-  text-align:right;
-}
-
-#controls{
-  position:fixed;
-  bottom:20px;
-  left:15px;
-  z-index:5;
-  display:grid;
-  grid-template-columns:55px 55px 55px;
-  gap:5px;
-}
-
-button{
-  border:0;
-  border-radius:12px;
-  background:#222b;
-  color:white;
-  padding:14px;
-  font-size:18px;
-  touch-action:none;
-}
-
-#jump{
-  position:fixed;
-  bottom:35px;
-  right:25px;
-  z-index:5;
-  background:#1678df;
-}
-
-#message{
-  position:fixed;
-  bottom:12px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#222b;
-  color:white;
-  padding:9px 14px;
-  border-radius:10px;
-  font-size:13px;
-  z-index:5;
-  white-space:nowrap;
-}
-
-canvas{
-  display:block;
-  touch-action:none;
-}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif}
+#hud{position:fixed;top:12px;left:12px;z-index:5;color:white;text-shadow:1px 2px 3px #333}
+#hud h2{margin:0 0 8px}
+#status{background:#222a;padding:8px;border-radius:10px;font-size:13px}
+#help{position:fixed;top:12px;right:12px;background:#222a;color:white;padding:10px;border-radius:10px;font-size:12px;text-align:right}
+#controls{position:fixed;bottom:20px;left:15px;z-index:5;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+button{border:0;border-radius:12px;background:#222b;color:white;padding:14px;font-size:18px;touch-action:none}
+#jump{position:fixed;bottom:35px;right:25px;z-index:5;background:#1678df}
+#message{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#222b;color:white;padding:9px 14px;border-radius:10px;font-size:13px;z-index:5;white-space:nowrap}
+canvas{display:block;touch-action:none}
 </style>
 </head>
-
 <body>
-
 <div id="hud">
-  <h2>🌍 МД1</h2>
-  <div id="status">Подключение...</div>
+<h2>🌍 МД1</h2>
+<div id="status">Подключение...</div>
 </div>
-
 <div id="help">
-  WASD — движение<br>
-  Пробел — прыжок<br>
-  Мышь / палец — камера<br>
-  Колесо / 2 пальца — масштаб
+WASD — движение<br>
+Пробел — прыжок<br>
+Мышь / палец — камера<br>
+Колесо / 2 пальца — масштаб
 </div>
-
 <div id="controls">
-  <span></span>
-  <button data-key="w">▲</button>
-  <span></span>
-
-  <button data-key="a">◀</button>
-  <button data-key="s">▼</button>
-  <button data-key="d">▶</button>
+<span></span><button data-key="w">▲</button><span></span>
+<button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
 </div>
-
 <button id="jump">ПРЫЖОК</button>
-
 <div id="message">Добро пожаловать в МД1!</div>
 
 <script type="module">
-
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-
-
-// ===============================
-// СЕРВЕР
-// ===============================
 
 const SERVER_URL = "wss://md1-server.onrender.com";
 
-
-// ===============================
-// СЦЕНА
-// ===============================
-
 const scene = new THREE.Scene();
-
 scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb,70,180);
 
-scene.fog = new THREE.Fog(
-  0x87ceeb,
-  70,
-  180
-);
-
-
-// ===============================
-// КАМЕРА
-// ===============================
-
-const camera = new THREE.PerspectiveCamera(
-  70,
-  innerWidth / innerHeight,
-  0.1,
-  300
-);
-
+const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,300);
 camera.position.set(0,6,12);
 
-
-// ===============================
-// РЕНДЕР
-// ===============================
-
-const renderer = new THREE.WebGLRenderer({
-  antialias:true
-});
-
-renderer.setSize(
-  innerWidth,
-  innerHeight
-);
-
-renderer.setPixelRatio(
-  Math.min(devicePixelRatio,2)
-);
-
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
 
-document.body.appendChild(
-  renderer.domElement
-);
+scene.add(new THREE.HemisphereLight(0xffffff,0x557755,2));
 
-
-// ===============================
-// СВЕТ
-// ===============================
-
-scene.add(
-  new THREE.HemisphereLight(
-    0xffffff,
-    0x557755,
-    2
-  )
-);
-
-const sun =
-  new THREE.DirectionalLight(
-    0xffffff,
-    2
-  );
-
+const sun = new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(30,50,20);
 sun.castShadow=true;
-
 scene.add(sun);
 
+// ===============================
+// СИСТЕМА СТОЛКНОВЕНИЙ
+// ===============================
+
+const obstacles = [];
+const PLAYER_RADIUS = 0.55;
+
+function addObstacle(x,z,width,depth){
+  obstacles.push({
+    minX:x-width/2,
+    maxX:x+width/2,
+    minZ:z-depth/2,
+    maxZ:z+depth/2
+  });
+}
+
+function collidesAt(x,z){
+  for(const obstacle of obstacles){
+    const closestX=Math.max(obstacle.minX,Math.min(x,obstacle.maxX));
+    const closestZ=Math.max(obstacle.minZ,Math.min(z,obstacle.maxZ));
+    const dx=x-closestX;
+    const dz=z-closestZ;
+
+    if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS){
+      return true;
+    }
+  }
+  return false;
+}
 
 // ===============================
 // БЛОК
 // ===============================
 
-function block(
-  x,y,z,
-  sx,sy,sz,
-  color
-){
-
-  const mesh =
-    new THREE.Mesh(
-      new THREE.BoxGeometry(
-        sx,sy,sz
-      ),
-      new THREE.MeshStandardMaterial({
-        color
-      })
-    );
-
-  mesh.position.set(
-    x,y,z
+function block(x,y,z,sx,sy,sz,color,collision=false){
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(sx,sy,sz),
+    new THREE.MeshStandardMaterial({color})
   );
 
+  mesh.position.set(x,y,z);
   mesh.castShadow=true;
   mesh.receiveShadow=true;
-
   scene.add(mesh);
+
+  if(collision){
+    addObstacle(x,z,sx,sz);
+  }
 
   return mesh;
 }
-
 
 // ===============================
 // ЗЕМЛЯ
 // ===============================
 
-block(
-  0,-0.6,0,
-  180,1,180,
-  0x55aa55
-);
+block(0,-0.6,0,180,1,180,0x55aa55);
 
-
-// ===============================
 // ДОРОГИ
-// ===============================
+block(0,-0.05,0,12,0.1,180,0x555555);
+block(0,-0.04,0,180,0.1,12,0x555555);
 
-block(
-  0,-0.05,0,
-  12,0.1,180,
-  0x555555
-);
-
-block(
-  0,-0.04,0,
-  180,0.1,12,
-  0x555555
-);
-
-
-// ===============================
 // ПЛОЩАДЬ
-// ===============================
+block(0,0,0,35,0.15,35,0xbdbdbd);
 
-block(
-  0,0,0,
-  35,0.15,35,
-  0xbdbdbd
-);
-
-
-// ===============================
 // ФОНТАН
-// ===============================
+block(0,0.4,0,7,0.8,7,0x3399dd,true);
 
-block(
-  0,0.4,0,
-  7,0.8,7,
-  0x3399dd
+const water=new THREE.Mesh(
+  new THREE.CylinderGeometry(2.5,2.5,0.5,32),
+  new THREE.MeshStandardMaterial({color:0x33bbff})
 );
-
-const water =
-  new THREE.Mesh(
-    new THREE.CylinderGeometry(
-      2.5,
-      2.5,
-      0.5,
-      32
-    ),
-    new THREE.MeshStandardMaterial({
-      color:0x33bbff
-    })
-  );
-
-water.position.set(
-  0,1,0
-);
-
+water.position.set(0,1,0);
 scene.add(water);
 
-
-// ===============================
 // ДОМА
-// ===============================
-
 for(let i=0;i<16;i++){
-
-  const x =
-    (i%4)*24-36;
-
-  const z =
-    Math.floor(i/4)*28-42;
-
-  const h =
-    6 + Math.random()*12;
+  const x=(i%4)*24-36;
+  const z=Math.floor(i/4)*28-42;
+  const h=6+Math.random()*12;
 
   block(
-    x,
-    h/2,
-    z,
-    12,
-    h,
-    12,
-    [
-      0xffcc66,
-      0xff8888,
-      0x99bbff,
-      0xdd99ff
-    ][i%4]
+    x,h/2,z,12,h,12,
+    [0xffcc66,0xff8888,0x99bbff,0xdd99ff][i%4],
+    true
   );
 
-  block(
-    x,
-    h+1,
-    z,
-    13,
-    2,
-    13,
-    0x663333
-  );
+  block(x,h+1,z,13,2,13,0x663333);
 }
 
-
-// ===============================
 // ДЕРЕВЬЯ
-// ===============================
-
 for(let i=0;i<35;i++){
+  const x=Math.random()*150-75;
+  const z=Math.random()*150-75;
 
-  const x =
-    Math.random()*150-75;
+  if(Math.abs(x)<12||Math.abs(z)<12) continue;
 
-  const z =
-    Math.random()*150-75;
+  block(x,1,z,1,2,1,0x885522,true);
 
-  if(
-    Math.abs(x)<12 ||
-    Math.abs(z)<12
-  ) continue;
-
-  block(
-    x,
-    1,
-    z,
-    1,
-    2,
-    1,
-    0x885522
+  const crown=new THREE.Mesh(
+    new THREE.SphereGeometry(2.5,10,8),
+    new THREE.MeshStandardMaterial({color:0x228833})
   );
 
-  const crown =
-    new THREE.Mesh(
-      new THREE.SphereGeometry(
-        2.5,
-        10,
-        8
-      ),
-      new THREE.MeshStandardMaterial({
-        color:0x228833
-      })
-    );
-
-  crown.position.set(
-    x,
-    3,
-    z
-  );
-
+  crown.position.set(x,3,z);
   scene.add(crown);
 }
 
-
-// ===============================
 // ПОРТАЛЫ
-// ===============================
-
-const portalColors = [
-  0x22aaff,
-  0xffbb22,
-  0xaa44ff,
-  0x22cc88,
-  0xff4444
-];
-
-const portalNames = [
-  "ПАРКУР",
-  "МАГАЗИН",
-  "МИНИ-ИГРЫ",
-  "НАБЛЮДЕНИЕ",
-  "БОИ"
-];
+const portalColors=[0x22aaff,0xffbb22,0xaa44ff,0x22cc88,0xff4444];
+const portalNames=["ПАРКУР","МАГАЗИН","МИНИ-ИГРЫ","НАБЛЮДЕНИЕ","БОИ"];
 
 portalNames.forEach((name,i)=>{
+  const angle=i*Math.PI*2/5;
+  const x=Math.sin(angle)*18;
+  const z=Math.cos(angle)*18;
 
-  const angle =
-    i*Math.PI*2/5;
-
-  const x =
-    Math.sin(angle)*18;
-
-  const z =
-    Math.cos(angle)*18;
-
-  const ring =
-    new THREE.Mesh(
-      new THREE.TorusGeometry(
-        2,
-        0.35,
-        12,
-        32
-      ),
-      new THREE.MeshStandardMaterial({
-        color:portalColors[i],
-        emissive:portalColors[i],
-        emissiveIntensity:0.5
-      })
-    );
-
-  ring.position.set(
-    x,
-    2.5,
-    z
+  const ring=new THREE.Mesh(
+    new THREE.TorusGeometry(2,0.35,12,32),
+    new THREE.MeshStandardMaterial({
+      color:portalColors[i],
+      emissive:portalColors[i],
+      emissiveIntensity:0.5
+    })
   );
 
+  ring.position.set(x,2.5,z);
   scene.add(ring);
 });
 
-
-// ===============================
 // ПЕРСОНАЖ
-// ===============================
+function makeCharacter(color=0xffbb88){
+  const group=new THREE.Group();
 
-function makeCharacter(
-  color=0xffbb88
-){
-
-  const group =
-    new THREE.Group();
-
-  const material =
-    new THREE.MeshStandardMaterial({
-      color
-    });
-
-
-  const body =
-    new THREE.Mesh(
-      new THREE.BoxGeometry(
-        1,
-        1.4,
-        0.55
-      ),
-      material
-    );
-
+  const body=new THREE.Mesh(
+    new THREE.BoxGeometry(1,1.4,0.55),
+    new THREE.MeshStandardMaterial({color})
+  );
   body.position.y=1.5;
-
   group.add(body);
 
-
-  const head =
-    new THREE.Mesh(
-      new THREE.BoxGeometry(
-        0.8,
-        0.8,
-        0.8
-      ),
-      new THREE.MeshStandardMaterial({
-        color:0xffd0a0
-      })
-    );
-
+  const head=new THREE.Mesh(
+    new THREE.BoxGeometry(0.8,0.8,0.8),
+    new THREE.MeshStandardMaterial({color:0xffd0a0})
+  );
   head.position.y=2.65;
-
   group.add(head);
 
-
-  const legs =
-    new THREE.Mesh(
-      new THREE.BoxGeometry(
-        0.8,
-        0.9,
-        0.5
-      ),
-      new THREE.MeshStandardMaterial({
-        color:0x3344aa
-      })
-    );
-
+  const legs=new THREE.Mesh(
+    new THREE.BoxGeometry(0.8,0.9,0.5),
+    new THREE.MeshStandardMaterial({color:0x3344aa})
+  );
   legs.position.y=0.45;
-
   group.add(legs);
 
-
   scene.add(group);
-
   return group;
 }
 
-
-// ===============================
 // ИГРОК
-// ===============================
+const player=makeCharacter();
+player.position.set(0,0,8);
 
-const player =
-  makeCharacter();
-
-player.position.set(
-  0,
-  0,
-  8
-);
-
-
-// ===============================
 // ДРУГИЕ ИГРОКИ
-// ===============================
+const otherPlayers=new Map();
 
-const otherPlayers =
-  new Map();
+const playerId=localStorage.getItem("md1_player_id")||
+  ("player-"+Math.random().toString(36).slice(2,12));
 
+localStorage.setItem("md1_player_id",playerId);
 
-// ===============================
-// ID ИГРОКА
-// ===============================
-
-const playerId =
-  localStorage.getItem(
-    "md1_player_id"
-  ) ||
-  (
-    "player-" +
-    Math.random()
-      .toString(36)
-      .slice(2,12)
-  );
-
-localStorage.setItem(
-  "md1_player_id",
-  playerId
-);
-
-
-// ===============================
 // WEBSOCKET
-// ===============================
-
 let socket=null;
-
 let online=1;
-
 let lastSend=0;
 
-
-// ===============================
 // ДВИЖЕНИЕ
-// ===============================
-
 let velocityY=0;
-
 let onGround=true;
-
 const keys={};
 
-
-// ===============================
 // КАМЕРА
-// ===============================
-
-// Поворот камеры вокруг игрока
-let cameraYaw = 0;
-
-// Наклон камеры
-let cameraPitch = 0.25;
-
-// Расстояние до игрока
-let cameraDistance = 10;
-
-
-// Ограничения камеры
-const MIN_CAMERA_DISTANCE = 3;
-const MAX_CAMERA_DISTANCE = 25;
-
-
-// ===============================
-// СООБЩЕНИЯ
-// ===============================
+let cameraYaw=0;
+let cameraPitch=0.25;
+let cameraDistance=10;
+const MIN_CAMERA_DISTANCE=3;
+const MAX_CAMERA_DISTANCE=25;
 
 function showMessage(text){
-
-  document.getElementById(
-    "message"
-  ).textContent=text;
+  document.getElementById("message").textContent=text;
 }
-
-
-// ===============================
-// СТАТУС
-// ===============================
 
 function updateStatus(text){
-
-  document.getElementById(
-    "status"
-  ).textContent =
-    text +
-    " · Игроков: " +
-    online;
+  document.getElementById("status").textContent=text+" · Игроков: "+online;
 }
 
-
-// ===============================
 // ПОДКЛЮЧЕНИЕ
-// ===============================
-
 function connect(){
-
-  socket =
-    new WebSocket(
-      SERVER_URL
-    );
-
+  socket=new WebSocket(SERVER_URL);
 
   socket.onopen=()=>{
-
-    socket.send(
-      JSON.stringify({
-        type:"join",
-        serverId:"server-1",
-        playerId
-      })
-    );
-
-    updateStatus(
-      "🟢 Сервер подключён"
-    );
+    socket.send(JSON.stringify({
+      type:"join",
+      serverId:"server-1",
+      playerId
+    }));
+    updateStatus("🟢 Сервер подключён");
   };
-
 
   socket.onmessage=(event)=>{
-
-    const data =
-      JSON.parse(
-        event.data
-      );
-
+    const data=JSON.parse(event.data);
 
     if(data.type==="welcome"){
-
-      online =
-        (data.players?.length || 0)+1;
-
-      data.players?.forEach(
-        addOther
-      );
-
-      updateStatus(
-        "🟢 В сети"
-      );
+      online=(data.players?.length||0)+1;
+      data.players?.forEach(addOther);
+      updateStatus("🟢 В сети");
     }
-
 
     if(data.type==="playerJoined"){
-
-      addOther(
-        data.player
-      );
-
+      addOther(data.player);
       online++;
-
-      updateStatus(
-        "🟢 В сети"
-      );
+      updateStatus("🟢 В сети");
     }
-
 
     if(data.type==="playerMoved"){
-
-      const p =
-        otherPlayers.get(
-          data.playerId
-        );
-
+      const p=otherPlayers.get(data.playerId);
       if(p){
-
-        p.position.set(
-          data.x,
-          data.y,
-          data.z
-        );
-
-        p.rotation.y =
-          data.rotation;
+        p.position.set(data.x,data.y,data.z);
+        p.rotation.y=data.rotation;
       }
     }
-
 
     if(data.type==="playerLeft"){
-
-      const p =
-        otherPlayers.get(
-          data.playerId
-        );
-
-      if(p)
-        scene.remove(p);
-
-      otherPlayers.delete(
-        data.playerId
-      );
-
-      online =
-        Math.max(
-          1,
-          online-1
-        );
-
-      updateStatus(
-        "🟢 В сети"
-      );
+      const p=otherPlayers.get(data.playerId);
+      if(p) scene.remove(p);
+      otherPlayers.delete(data.playerId);
+      online=Math.max(1,online-1);
+      updateStatus("🟢 В сети");
     }
-
 
     if(data.type==="error"){
-
-      showMessage(
-        data.message
-      );
+      showMessage(data.message);
     }
   };
 
-
   socket.onclose=()=>{
-
-    updateStatus(
-      "🔴 Соединение потеряно"
-    );
-
-    setTimeout(
-      connect,
-      5000
-    );
+    updateStatus("🔴 Соединение потеряно");
+    setTimeout(connect,5000);
   };
-
 
   socket.onerror=()=>{
-
-    updateStatus(
-      "⚠️ Ошибка соединения"
-    );
+    updateStatus("⚠️ Ошибка соединения");
   };
 }
 
-
-// ===============================
 // ДРУГОЙ ИГРОК
-// ===============================
-
 function addOther(data){
+  if(data.playerId===playerId) return;
+  if(otherPlayers.has(data.playerId)) return;
 
-  if(
-    data.playerId===playerId
-  )
-    return;
-
-  if(
-    otherPlayers.has(
-      data.playerId
-    )
-  )
-    return;
-
-
-  const avatar =
-    makeCharacter(
-      0x44bbff
-    );
-
-  avatar.position.set(
-    data.x,
-    data.y,
-    data.z
-  );
-
-  avatar.rotation.y =
-    data.rotation || 0;
-
-  otherPlayers.set(
-    data.playerId,
-    avatar
-  );
+  const avatar=makeCharacter(0x44bbff);
+  avatar.position.set(data.x,data.y,data.z);
+  avatar.rotation.y=data.rotation||0;
+  otherPlayers.set(data.playerId,avatar);
 }
 
-
-// ===============================
 // КЛАВИАТУРА
-// ===============================
+addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.code==="Space") jump();
+});
 
-addEventListener(
-  "keydown",
-  e=>{
+addEventListener("keyup",e=>{
+  keys[e.key.toLowerCase()]=false;
+});
 
-    keys[
-      e.key.toLowerCase()
-    ]=true;
-
-    if(
-      e.code==="Space"
-    )
-      jump();
-  }
-);
-
-
-addEventListener(
-  "keyup",
-  e=>{
-
-    keys[
-      e.key.toLowerCase()
-    ]=false;
-  }
-);
-
-
-// ===============================
 // КНОПКИ ДВИЖЕНИЯ
-// ===============================
+document.querySelectorAll("[data-key]").forEach(button=>{
+  const key=button.dataset.key;
 
-document
-  .querySelectorAll(
-    "[data-key]"
-  )
-  .forEach(button=>{
-
-    const key =
-      button.dataset.key;
-
-
-    button.addEventListener(
-      "pointerdown",
-      e=>{
-
-        e.preventDefault();
-
-        keys[key]=true;
-      }
-    );
-
-
-    button.addEventListener(
-      "pointerup",
-      ()=>{
-
-        keys[key]=false;
-      }
-    );
-
-
-    button.addEventListener(
-      "pointerleave",
-      ()=>{
-
-        keys[key]=false;
-      }
-    );
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[key]=true;
   });
 
+  button.addEventListener("pointerup",()=>{keys[key]=false;});
+  button.addEventListener("pointerleave",()=>{keys[key]=false;});
+  button.addEventListener("pointercancel",()=>{keys[key]=false;});
+});
 
-// ===============================
 // ПРЫЖОК
-// ===============================
-
-document
-  .getElementById("jump")
-  .addEventListener(
-    "pointerdown",
-    jump
-  );
-
+document.getElementById("jump").addEventListener("pointerdown",jump);
 
 function jump(){
-
   if(onGround){
-
     velocityY=0.22;
-
     onGround=false;
   }
 }
 
-
-// =====================================================
-// УПРАВЛЕНИЕ КАМЕРОЙ МЫШЬЮ И ПАЛЬЦЕМ
-// =====================================================
-
-const pointers =
-  new Map();
-
+// УПРАВЛЕНИЕ КАМЕРОЙ
+const pointers=new Map();
 let previousPinchDistance=0;
 
+renderer.domElement.style.touchAction="none";
 
-// Не даём браузеру прокручивать страницу
-renderer.domElement.style.touchAction =
-  "none";
+renderer.domElement.addEventListener("pointerdown",e=>{
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
 
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId)) return;
 
-// ===============================
-// НАЖАТИЕ
-// ===============================
+  const previous=pointers.get(e.pointerId);
+  const dx=e.clientX-previous.x;
+  const dy=e.clientY-previous.y;
 
-renderer.domElement.addEventListener(
-  "pointerdown",
-  e=>{
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 
-    pointers.set(
-      e.pointerId,
-      {
-        x:e.clientX,
-        y:e.clientY
-      }
-    );
-
-    renderer.domElement.setPointerCapture(
-      e.pointerId
-    );
+  if(pointers.size===1){
+    cameraYaw-=dx*0.006;
+    cameraPitch+=dy*0.006;
+    cameraPitch=Math.max(-0.25,Math.min(1.1,cameraPitch));
   }
-);
 
+  if(pointers.size===2){
+    const points=[...pointers.values()];
+    const distance=Math.hypot(
+      points[0].x-points[1].x,
+      points[0].y-points[1].y
+    );
 
-// ===============================
-// ДВИЖЕНИЕ ПАЛЬЦА / МЫШИ
-// ===============================
-
-renderer.domElement.addEventListener(
-  "pointermove",
-  e=>{
-
-    if(
-      !pointers.has(
-        e.pointerId
-      )
-    )
-      return;
-
-
-    const previous =
-      pointers.get(
-        e.pointerId
+    if(previousPinchDistance>0){
+      cameraDistance-=(distance-previousPinchDistance)*0.025;
+      cameraDistance=Math.max(
+        MIN_CAMERA_DISTANCE,
+        Math.min(MAX_CAMERA_DISTANCE,cameraDistance)
       );
-
-
-    const dx =
-      e.clientX -
-      previous.x;
-
-    const dy =
-      e.clientY -
-      previous.y;
-
-
-    pointers.set(
-      e.pointerId,
-      {
-        x:e.clientX,
-        y:e.clientY
-      }
-    );
-
-
-    // ОДИН ПАЛЕЦ —
-    // вращение камеры
-
-    if(
-      pointers.size===1
-    ){
-
-      cameraYaw -=
-        dx * 0.006;
-
-
-      cameraPitch +=
-        dy * 0.006;
-
-
-      // Ограничиваем наклон
-
-      cameraPitch =
-        Math.max(
-          -0.25,
-          Math.min(
-            1.1,
-            cameraPitch
-          )
-        );
     }
 
-
-    // ДВА ПАЛЬЦА —
-    // приближение / отдаление
-
-    if(
-      pointers.size===2
-    ){
-
-      const points =
-        [...pointers.values()];
-
-
-      const distance =
-        Math.hypot(
-          points[0].x -
-          points[1].x,
-
-          points[0].y -
-          points[1].y
-        );
-
-
-      if(
-        previousPinchDistance>0
-      ){
-
-        cameraDistance -=
-          (
-            distance -
-            previousPinchDistance
-          ) * 0.025;
-
-
-        cameraDistance =
-          Math.max(
-            MIN_CAMERA_DISTANCE,
-            Math.min(
-              MAX_CAMERA_DISTANCE,
-              cameraDistance
-            )
-          );
-      }
-
-
-      previousPinchDistance =
-        distance;
-    }
+    previousPinchDistance=distance;
   }
-);
-
-
-// ===============================
-// ОТПУСКАНИЕ
-// ===============================
+});
 
 function releasePointer(e){
-
-  pointers.delete(
-    e.pointerId
-  );
-
+  pointers.delete(e.pointerId);
   previousPinchDistance=0;
 }
 
+renderer.domElement.addEventListener("pointerup",releasePointer);
+renderer.domElement.addEventListener("pointercancel",releasePointer);
 
-renderer.domElement.addEventListener(
-  "pointerup",
-  releasePointer
-);
-
-renderer.domElement.addEventListener(
-  "pointercancel",
-  releasePointer
-);
-
-
-// ===============================
-// МЫШЬ — КОЛЁСИКО
-// ===============================
-
-renderer.domElement.addEventListener(
-  "wheel",
-  e=>{
-
-    cameraDistance +=
-      e.deltaY * 0.01;
-
-
-    cameraDistance =
-      Math.max(
-        MIN_CAMERA_DISTANCE,
-        Math.min(
-          MAX_CAMERA_DISTANCE,
-          cameraDistance
-        )
-      );
-
-
-    e.preventDefault();
-
-  },
-  {
-    passive:false
-  }
-);
-
-
-// ===============================
-// АНИМАЦИЯ
-// ===============================
-
-function animate(time){
-
-  requestAnimationFrame(
-    animate
+renderer.domElement.addEventListener("wheel",e=>{
+  cameraDistance+=e.deltaY*0.01;
+  cameraDistance=Math.max(
+    MIN_CAMERA_DISTANCE,
+    Math.min(MAX_CAMERA_DISTANCE,cameraDistance)
   );
+  e.preventDefault();
+},{passive:false});
 
-
-  // ============================
-  // ДВИЖЕНИЕ
-  // ============================
+// АНИМАЦИЯ
+function animate(time){
+  requestAnimationFrame(animate);
 
   const speed=0.16;
-
   let dx=0;
   let dz=0;
 
+  if(keys.w) dz-=speed;
+  if(keys.s) dz+=speed;
+  if(keys.a) dx-=speed;
+  if(keys.d) dx+=speed;
 
-  if(keys.w)
-    dz-=speed;
-
-  if(keys.s)
-    dz+=speed;
-
-  if(keys.a)
-    dx-=speed;
-
-  if(keys.d)
-    dx+=speed;
-
-
-  if(dx || dz){
-
+  // ПРОВЕРКА СТОЛКНОВЕНИЙ ПО ОСИ X
+  if(dx && !collidesAt(player.position.x+dx,player.position.z)){
     player.position.x+=dx;
-
-    player.position.z+=dz;
-
-
-    player.rotation.y =
-      Math.atan2(
-        dx,
-        dz
-      );
   }
 
+  // ПРОВЕРКА СТОЛКНОВЕНИЙ ПО ОСИ Z
+  if(dz && !collidesAt(player.position.x,player.position.z+dz)){
+    player.position.z+=dz;
+  }
 
-  // ============================
+  if(dx||dz){
+    player.rotation.y=Math.atan2(dx,dz);
+  }
+
   // ПРЫЖОК
-  // ============================
-
   velocityY-=0.009;
+  player.position.y+=velocityY;
 
-  player.position.y+=
-    velocityY;
-
-
-  if(
-    player.position.y<=0
-  ){
-
+  if(player.position.y<=0){
     player.position.y=0;
-
     velocityY=0;
-
     onGround=true;
   }
 
-
-  // ============================
   // КАМЕРА
-  // ============================
-
-  const target =
-    new THREE.Vector3(
-      player.position.x,
-      player.position.y+1.5,
-      player.position.z
-    );
-
-
-  const horizontal =
-    cameraDistance *
-    Math.cos(
-      cameraPitch
-    );
-
-
-  const cameraTarget =
-    new THREE.Vector3(
-
-      target.x +
-      horizontal *
-      Math.sin(
-        cameraYaw
-      ),
-
-      target.y +
-      cameraDistance *
-      Math.sin(
-        cameraPitch
-      ),
-
-      target.z +
-      horizontal *
-      Math.cos(
-        cameraYaw
-      )
-    );
-
-
-  camera.position.lerp(
-    cameraTarget,
-    0.18
+  const target=new THREE.Vector3(
+    player.position.x,
+    player.position.y+1.5,
+    player.position.z
   );
 
+  const horizontal=cameraDistance*Math.cos(cameraPitch);
 
-  camera.lookAt(
-    target
+  const cameraTarget=new THREE.Vector3(
+    target.x+horizontal*Math.sin(cameraYaw),
+    target.y+cameraDistance*Math.sin(cameraPitch),
+    target.z+horizontal*Math.cos(cameraYaw)
   );
 
+  camera.position.lerp(cameraTarget,0.18);
+  camera.lookAt(target);
 
-  // ============================
   // ОТПРАВКА ДВИЖЕНИЯ
-  // ============================
-
-  if(
-    socket &&
-    socket.readyState===
-    WebSocket.OPEN &&
-    time-lastSend>50
-  ){
-
-    socket.send(
-      JSON.stringify({
-
-        type:"move",
-
-        x:player.position.x,
-
-        y:player.position.y,
-
-        z:player.position.z,
-
-        rotation:
-          player.rotation.y
-      })
-    );
-
-
+  if(socket&&socket.readyState===WebSocket.OPEN&&time-lastSend>50){
+    socket.send(JSON.stringify({
+      type:"move",
+      x:player.position.x,
+      y:player.position.y,
+      z:player.position.z,
+      rotation:player.rotation.y
+    }));
     lastSend=time;
   }
 
-
-  // ============================
-  // РЕНДЕР
-  // ============================
-
-  renderer.render(
-    scene,
-    camera
-  );
+  renderer.render(scene,camera);
 }
 
-// ===============================
 // ИЗМЕНЕНИЕ РАЗМЕРА ЭКРАНА
-// ===============================
-
-window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+window.addEventListener("resize",()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    window.innerWidth,
-    
-    window.innerHeight
-  );
+  renderer.setSize(window.innerWidth,window.innerHeight);
 });
-// ===============================
-// ЗАПУСК
-// ===============================
 
+// ЗАПУСК
 connect();
 requestAnimationFrame(animate);
 </script>
