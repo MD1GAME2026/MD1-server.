@@ -23,7 +23,11 @@ canvas{display:block;touch-action:none}
 #roomPanel{display:none;position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);background:#20283af2;color:white;border:2px solid #b78cff;border-radius:16px;padding:16px;text-align:center}#roomPanel button{font-size:14px;margin:5px;background:#6850a0}#roomPanel p{font-size:13px;line-height:1.4}
 #shopPanel{display:none;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:82vh;overflow:auto;background:#20283af2;color:white;border:2px solid #ffd34e;border-radius:18px;padding:16px;box-shadow:0 12px 45px #0009}
 #shopPanel h2{margin:0 0 12px;text-align:center}#shopClose{float:right;background:#a33;padding:7px 12px}#shopTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#shopTabs button{font-size:12px;padding:9px 10px;background:#46536d}#shopTabs button.active{background:#d99b22;color:#171717}#shopContent{display:grid;gap:9px}.shopItem{background:#ffffff16;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}.shopItem small{display:block;color:#d5dbea;margin-top:4px}.shopItem button{font-size:13px;padding:10px;background:#258b55;white-space:nowrap}.shopNote{text-align:center;color:#e8dcae;font-size:12px;margin-top:10px}
-#battlePanel{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:85vh;overflow:auto;background:#20283af5;color:white;border:2px solid #f45b5b;border-radius:18px;padding:16px;text-align:center}#battlePanel button{font-size:13px;margin:4px;padding:10px;background:#46536d}#battlePanel button.selected{background:#c43e3e}#battlePanel .battleRow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}#battlePanel h2{margin:2px 0 10px}#battlePanel p{font-size:13px}#battleClose{float:right;background:#a33!important}#meters{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;width:min(42vw,230px);color:white;text-shadow:0 1px 3px #222;font-size:11px} .meter{height:9px;background:#2229;border-radius:8px;margin:3px 0 7px;overflow:hidden;border:1px solid #fff8}.meterFill{height:100%;width:100%;background:#49d879}#nightmarePanel{display:none;position:fixed;z-index:40;inset:0;background:#09051aee;color:white;align-items:center;justify-content:center;text-align:center;padding:22px}#nightmareCard{max-width:360px;background:#241b3d;border:2px solid #a77cff;border-radius:18px;padding:20px}#nightmarePanel button{margin:6px;background:#68459a;font-size:14px}</style>
+#battlePanel{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:85vh;overflow:auto;background:#20283af5;color:white;border:2px solid #f45b5b;border-radius:18px;padding:16px;text-align:center}#battlePanel button{font-size:13px;margin:4px;padding:10px;background:#46536d}#battlePanel button.selected{background:#c43e3e}#battlePanel .battleRow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}#battlePanel h2{margin:2px 0 10px}#battlePanel p{font-size:13px}#battleClose{float:right;background:#a33!important}#meters{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;width:min(42vw,230px);color:white;text-shadow:0 1px 3px #222;font-size:11px} .meter{height:9px;background:#2229;border-radius:8px;margin:3px 0 7px;overflow:hidden;border:1px solid #fff8}.meterFill{height:100%;width:100%;background:#49d879}#nightmarePanel{display:none;position:fixed;z-index:40;inset:0;background:#09051aee;color:white;align-items:center;justify-content:center;text-align:center;padding:22px}#nightmareCard{max-width:360px;background:#241b3d;border:2px solid #a77cff;border-radius:18px;padding:20px}#nightmarePanel button{margin:6px;background:#68459a;font-size:14px}
+#profileButton{position:fixed;right:18px;top:174px;z-index:8;background:#287b9e;font-size:14px;padding:11px 13px}
+#profilePanel{display:none;position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:86vh;overflow:auto;background:#20283af5;color:white;border:2px solid #64c9e8;border-radius:18px;padding:16px;box-shadow:0 12px 45px #0009}
+#profilePanel h2{text-align:center;margin:2px 0 12px}#profilePanel h3{margin:14px 0 7px;font-size:15px}#profilePanel button{font-size:13px;padding:9px 11px;margin:4px;background:#356b91}#profileClose{float:right;background:#a33!important}#profileBalance{display:flex;justify-content:center;gap:18px;background:#ffffff16;border-radius:12px;padding:12px;font-weight:bold}#profileProperties{background:#ffffff12;padding:10px;border-radius:12px;font-size:13px;line-height:1.7}#skinChoices,#savedSkins{display:flex;flex-wrap:wrap;gap:5px}#skinChoices button.selected{outline:2px solid #ffe36b;background:#287d53}#savedSkins .savedSkin{display:flex;align-items:center;gap:4px;background:#ffffff12;border-radius:9px;padding:5px}#savedSkins input{width:100px;min-width:0;padding:7px;border-radius:7px;border:0}
+</style>
 </head>
 <body>
 <div id="hud">
@@ -41,9 +45,11 @@ WASD — движение<br>
 <span></span><button data-key="w">▲</button><span></span>
 <button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
 </div>
-<button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
+<button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="profileButton">👤 Профиль</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
 <div id="message">Добро пожаловать в МД1!</div>
 <div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Поесть</button><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
+
+<div id="profilePanel"><button id="profileClose">✕</button><h2>👤 Профиль игрока</h2><div id="profileBalance"><span>🪙 <b id="profileCoins">1000</b></span><span>💎 <b id="profileCrystals">0</b></span></div><h3>📦 Свойства игрока</h3><div id="profileProperties">Загрузка данных…</div><h3>🎨 Смена скина</h3><div id="skinChoices"></div><h3>💾 Сохранённые скины (до 3)</h3><div id="savedSkins"></div><p style="font-size:12px;color:#d5dbea">Выбери цвет одежды, затем сохрани образ под своим названием.</p></div>
 <div id="nightmarePanel"><div id="nightmareCard"><h2>🌙 КОШМАР!</h2><p id="nightmareText">Тебе снится страшный сон. У тебя 3 жизни. Выбери действие!</p><b id="nightmareLives">❤️❤️❤️</b><div><button id="nightmareDodge">Увернуться</button><button id="nightmareHide">Спрятаться</button><button id="nightmareWake">Проснуться</button></div></div></div><div id="battlePanel"><button id="battleClose">✕</button><h2>⚔️ БОИ МД1</h2><p id="battleStatus">Выбери настройки боя</p><b>Количество игроков</b><div class="battleRow" id="battlePlayers"></div><b>Карта</b><div class="battleRow" id="battleMaps"></div><b>Оружие</b><div class="battleRow" id="battleWeapons"></div><b>Броня</b><div class="battleRow" id="battleArmor"></div><p>❤️ 50 жизней · 🛡️ Щит блокирует урон, пока поднят</p><button id="battleReady" style="background:#238b52">Готов к бою</button><button id="battleExit">Выйти</button></div><div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
 
 
@@ -312,6 +318,8 @@ function removePickup(id){
 function updateWallet(wallet){
   document.getElementById("coins").textContent=wallet.coins;
   document.getElementById("crystals").textContent=wallet.crystals;
+  const pc=document.getElementById("profileCoins"),pg=document.getElementById("profileCrystals");
+  if(pc)pc.textContent=wallet.coins;if(pg)pg.textContent=wallet.crystals;
 }
 
 let pickupSendAt=0;
@@ -593,6 +601,23 @@ function updatePetAvatar(){
  scene.add(group);petAvatar=group;
 }
 
+// ПРОФИЛЬ И СКИНЫ ИГРОКА
+let currentSkinColor=0x3478d4;
+const skinPalette=[["Синий",0x3478d4],["Красный",0xe34b4b],["Розовый",0xe879b5],["Жёлтый",0xe8c83e],["Радужный",0x9b59d0]];
+let savedSkins=JSON.parse(localStorage.getItem("md1_saved_skins")||"[]");
+function refreshProfile(){
+ const props=document.getElementById("profileProperties");
+ if(!props)return;
+ const petNames={cat:"Кот",dog:"Собака",parrot:"Попугай",mouse:"Мышка",hamster:"Хомяк"};
+ props.innerHTML="🐾 Питомцы: "+(ownedPets.length?ownedPets.map(p=>petNames[p.id]||p.id).join(", "):"пока нет")+"<br>🎒 Предметов в инвентаре: "+Object.values(inventory||{}).reduce((a,b)=>a+(Number(b)||0),0)+"<br>🐾 Активный питомец: "+(equippedPet?(petNames[equippedPet]||equippedPet):"нет");
+ const choices=document.getElementById("skinChoices");choices.innerHTML="";
+ skinPalette.forEach(([name,color])=>{const b=document.createElement("button");b.textContent=name;b.style.background="#"+color.toString(16).padStart(6,"0");if(color===currentSkinColor)b.classList.add("selected");b.onclick=()=>{currentSkinColor=color;const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);player=makeCharacter(currentSkinColor);player.position.copy(pos);player.rotation.y=rot;refreshProfile();showMessage("Скин изменён!");};choices.appendChild(b);});
+ const list=document.getElementById("savedSkins");list.innerHTML="";
+ savedSkins.forEach((skin,index)=>{const row=document.createElement("div");row.className="savedSkin";const label=document.createElement("span");label.textContent=skin.name+" ";const apply=document.createElement("button");apply.textContent="Надеть";apply.onclick=()=>{currentSkinColor=skin.color;const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);player=makeCharacter(currentSkinColor);player.position.copy(pos);player.rotation.y=rot;refreshProfile();showMessage("Сохранённый скин надет!");};const del=document.createElement("button");del.textContent="🗑";del.onclick=()=>{savedSkins.splice(index,1);localStorage.setItem("md1_saved_skins",JSON.stringify(savedSkins));refreshProfile();};row.append(label,apply,del);list.appendChild(row);});
+ if(savedSkins.length<3){const row=document.createElement("div");row.className="savedSkin";const input=document.createElement("input");input.placeholder="Название скина";input.maxLength=20;const save=document.createElement("button");save.textContent="Сохранить";save.onclick=()=>{const name=input.value.trim();if(!name){showMessage("Введи название скина");return;}savedSkins.push({name,color:currentSkinColor});localStorage.setItem("md1_saved_skins",JSON.stringify(savedSkins));refreshProfile();showMessage("Скин сохранён!");};row.append(input,save);list.appendChild(row);}
+}
+document.getElementById("profileButton").onclick=()=>{document.getElementById("profilePanel").style.display="block";refreshProfile();};
+document.getElementById("profileClose").onclick=()=>document.getElementById("profilePanel").style.display="none";
 // ПОДКЛЮЧЕНИЕ
 function connect(){
   socket=new WebSocket(SERVER_URL);
@@ -615,7 +640,7 @@ function connect(){
     if(data.type==="battleResult"){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);player.position.set(0,0,8);}
     if(data.type==="welcome"){
       if(data.wallet) updateWallet(data.wallet);
-      ownedPets=data.pets||[];inventory=data.inventory||{};
+      ownedPets=data.pets||[];inventory=data.inventory||{};refreshProfile();
       if(ownedPets.length){equippedPet=ownedPets[0].id;updatePetAvatar();}
       data.pickups?.forEach(addPickup);
       online=(data.players?.length||0)+1;
@@ -624,7 +649,7 @@ function connect(){
     }
 
     if(data.type==="walletUpdate"){
-      updateWallet(data.wallet);
+      updateWallet(data.wallet);refreshProfile();
       showMessage("🪙 +"+data.gained+" монет!");
     }
 
@@ -636,7 +661,7 @@ function connect(){
     if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();}
     if(data.type==="petPurchaseResult"){
       if(data.wallet)updateWallet(data.wallet);
-      if(data.pets)ownedPets=data.pets;
+      if(data.pets)ownedPets=data.pets;refreshProfile();
       if(data.ok){equippedPet=ownedPets[ownedPets.length-1]?.id||null;updatePetAvatar();}
       showMessage(data.message||"Покупка питомца");
       if(shopOpen)renderShop();
