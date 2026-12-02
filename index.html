@@ -520,7 +520,7 @@ function renderShop(){
  }
  if(activeShopSection==="pets"){
   const pets=[["cat","🐱 Кот",2000,20],["dog","🐶 Собака",2000,20],["parrot","🦜 Попугай",3000,50],["mouse","🐭 Мышка",3000,30],["hamster","🐹 Хомяк",3000,30]];
-  pets.forEach(([id,n,c,g])=>{if(ownedPets.some(p=>p.id===id)){const row=document.createElement("div");row.className="shopItem";row.innerHTML="<b>"+n+" — уже твой</b>";content.appendChild(row);}else{add(n,"Питомец · "+c+" монет или "+g+" кристаллов",id,"coins",c);add(n,"Покупка за кристаллы",id,"crystals",g);}});return;
+  pets.forEach(([id,n,c,g])=>{if(ownedPets.some(p=>p.id===id)){const row=document.createElement("div");row.className="shopItem";row.innerHTML="<b>"+n+" — уже твой</b>";content.appendChild(row);}else{[["coins",c,"🪙 "+c+" · Купить"],["crystals",g,"💎 "+g+" · Купить"]].forEach(([currency,price,label])=>{const row=document.createElement("div");row.className="shopItem";const info=document.createElement("div");info.innerHTML="<b>"+n+"</b><small>Питомец · покупка за "+(currency==="coins"?"монеты":"кристаллы")+"</small>";const b=document.createElement("button");b.textContent=label;b.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения");return;}socket.send(JSON.stringify({type:"buyPet",petId:id,currency}));};row.append(info,b);content.appendChild(row);});}});return;
  }
  if(activeShopSection==="food"){
   [["apple","🍎 Яблоко","+1% сытости",500,1],["watermelon","🍉 Арбуз","+5% сытости",1500,10],["melon","🍈 Дыня","+10% сытости",2500,15]].forEach(([id,n,d,c,g])=>{add(n,d,id,"coins",c,inventory[id]||0);add(n,d+" · кристаллы",id,"crystals",g,inventory[id]||0);});return;
