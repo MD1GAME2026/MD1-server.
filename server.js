@@ -16,6 +16,8 @@ app.get("/health", (req, res) => {
 
 const worlds = new Map();
 const wallets = new Map();
+const playerPets = new Map();
+const PET_CATALOG = { cat:{coins:2000,crystals:20}, dog:{coins:2000,crystals:20}, parrot:{coins:3000,crystals:50}, mouse:{coins:3000,crystals:30}, hamster:{coins:3000,crystals:30} };
 const MAX_PLAYERS = 100;
 
 // Общие для каждого сервера монеты. Их расположение одинаково у всех игроков.
@@ -137,11 +139,13 @@ wss.on("connection", (ws) => {
 
       if (!wallets.has(playerId)) wallets.set(playerId, { coins: 1000, crystals: 0 });
       const wallet = wallets.get(playerId);
+      const pets = playerPets.get(playerId) || [];
       const worldState = getWorldState(serverId);
 
       send(ws, {
         type: "welcome",
         wallet,
+        pets,
         pickups: worldState.pickups.filter(p => !worldState.collected.has(p.id)),
         playerId,
         players: [...world.entries()]
@@ -210,6 +214,39 @@ wss.on("connection", (ws) => {
       wallet[reward] += gain;
       wallets.set(ws.playerId,wallet);
       send(ws,{type:"exchangeResult",ok:true,wallet});
+    }
+
+
+    if (message.type === "buyPet" && ws.world && ws.playerId) {
+      const petId = String(message.petId || "");
+      const currency = message.currency === "crystals" ? "crystals" : "coins";
+      const price = PET_CATALOG[petId];
+      const wallet = wallets.get(ws.playerId);
+      if (!price || !wallet) {
+        send(ws, { type:"petPurchaseResult", ok:false, message:"Такого питомца нет в магазине" });
+        return;
+      }
+      const owned = playerPets.get(ws.playerId) || [];
+      if (owned.some(p => p.id === petId)) {
+        send(ws, { type:"petPurchaseResult", ok:false, message:"Этот питомец у тебя уже есть", pets:owned, wallet });
+        return;
+      }
+      if (wallet[currency] < price[currency]) {
+        send(ws, { type:"petPurchaseResult", ok:false, message:"Недостаточно " + (currency === "coins" ? "монет" : "кристаллов"), pets:owned, wallet });
+        return;
+      }
+      wallet[currency] -= price[currency];
+      owned.push({ id:petId, skin:1 });
+      playerPets.set(ws.playerId, owned);
+      wallets.set(ws.playerId, wallet);
+      send(ws, { type:"petPurchaseResult", ok:true, message:"Питомец куплен!", pets:owned, wallet });
+    }
+
+    if (message.type === "equipPet" && ws.world && ws.playerId) {
+      const petId = String(message.petId || "");
+      const owned = playerPets.get(ws.playerId) || [];
+      if (petId && !owned.some(p => p.id === petId)) return;
+      send(ws, { type:"petEquipped", petId:petId || null, pets:owned });
     }
 
     if (message.type === "move" && ws.world && ws.playerId) {
