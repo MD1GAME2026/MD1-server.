@@ -443,6 +443,9 @@ const shopSections=[
  {id:"furniture",label:"🛋️ Мебель"},{id:"battle",label:"⚔️ Оружие"}
 ];
 let activeShopSection="coins";
+let ownedPets=[];
+let equippedPet=null;
+let petAvatar=null;
 let shopOpen=false;
 let shopNear=false;
 function renderShop(){
@@ -463,6 +466,39 @@ function renderShop(){
   ["5 кристаллов","2 500 монет","2500 coins",5,2500],
   ["50 кристаллов","10 000 монет","10000 coins",50,10000]
  ]:[];
+ if(activeShopSection==="pets"){
+  const catalog=[
+   {id:"cat",name:"🐱 Кот",coins:2000,crystals:20},
+   {id:"dog",name:"🐶 Собака",coins:2000,crystals:20},
+   {id:"parrot",name:"🦜 Попугай",coins:3000,crystals:50},
+   {id:"mouse",name:"🐭 Мышка",coins:3000,crystals:30},
+   {id:"hamster",name:"🐹 Хомяк",coins:3000,crystals:30}
+  ];
+  const ownedTitle=document.createElement("div");
+  ownedTitle.className="shopItem";
+  ownedTitle.innerHTML="<b>Мои питомцы: "+(ownedPets.length?ownedPets.map(p=>catalog.find(c=>c.id===p.id)?.name||p.id).join(", "):"пока нет")+"</b>";
+  content.appendChild(ownedTitle);
+  catalog.forEach(pet=>{
+   const owned=ownedPets.some(p=>p.id===pet.id);
+   const item=document.createElement("div");item.className="shopItem";
+   const info=document.createElement("div");
+   info.innerHTML="<b>"+pet.name+"</b><small>"+pet.coins+" монет или "+pet.crystals+" кристаллов</small>";
+   const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="5px";
+   if(owned){
+    const equip=document.createElement("button");equip.textContent=equippedPet===pet.id?"Выбран":"Выбрать";
+    equip.onclick=()=>{equippedPet=pet.id;updatePetAvatar();if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"equipPet",petId:pet.id}));renderShop();};
+    actions.appendChild(equip);
+   }else{
+    [["coins",pet.coins,"🪙"],["crystals",pet.crystals,"💎"]].forEach(([currency,price,icon])=>{
+     const buy=document.createElement("button");buy.textContent=icon+" "+price;
+     buy.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения с сервером");return;}socket.send(JSON.stringify({type:"buyPet",petId:pet.id,currency}));};
+     actions.appendChild(buy);
+    });
+   }
+   item.append(info,actions);content.appendChild(item);
+  });
+  return;
+ }
  if(rows.length){
   rows.forEach(([title,subtitle,label,cost,gain])=>{
    const item=document.createElement("div");item.className="shopItem";
@@ -484,6 +520,26 @@ function openShop(){shopOpen=true;document.getElementById("shopPanel").style.dis
 function closeShop(){shopOpen=false;document.getElementById("shopPanel").style.display="none";}
 document.getElementById("shopClose").addEventListener("click",closeShop);
 
+
+function updatePetAvatar(){
+ if(petAvatar){scene.remove(petAvatar);petAvatar=null;}
+ if(!equippedPet)return;
+ const colors={cat:0xf0a34a,dog:0x9b6b43,parrot:0x28bd69,mouse:0x999999,hamster:0xd9b477};
+ const group=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:colors[equippedPet]||0xcccccc});
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12),mat);body.position.y=0.48;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),mat);head.position.set(0,0.82,0.18);group.add(head);
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x171717});
+ [-0.12,0.12].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8),eyeMat);eye.position.set(x,0.87,0.44);group.add(eye);});
+ if(equippedPet==="cat"||equippedPet==="mouse"){
+  [-0.17,0.17].forEach(x=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.25,8),mat);ear.position.set(x,1.08,0.16);group.add(ear);});
+ }
+ if(equippedPet==="parrot"){
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.22,8),new THREE.MeshStandardMaterial({color:0xffcc22}));beak.rotation.x=Math.PI/2;beak.position.set(0,0.78,0.48);group.add(beak);
+ }
+ scene.add(group);petAvatar=group;
+}
+
 // ПОДКЛЮЧЕНИЕ
 function connect(){
   socket=new WebSocket(SERVER_URL);
@@ -502,6 +558,8 @@ function connect(){
 
     if(data.type==="welcome"){
       if(data.wallet) updateWallet(data.wallet);
+      ownedPets=data.pets||[];
+      if(ownedPets.length){equippedPet=ownedPets[0].id;updatePetAvatar();}
       data.pickups?.forEach(addPickup);
       online=(data.players?.length||0)+1;
       data.players?.forEach(addOther);
@@ -516,6 +574,19 @@ function connect(){
     if(data.type==="exchangeResult"){
       if(data.ok){updateWallet(data.wallet);showMessage("Обмен выполнен!");}
       else{showMessage(data.message||"Недостаточно средств");}
+    }
+
+    if(data.type==="petPurchaseResult"){
+      if(data.wallet)updateWallet(data.wallet);
+      if(data.pets)ownedPets=data.pets;
+      if(data.ok){equippedPet=ownedPets[ownedPets.length-1]?.id||null;updatePetAvatar();}
+      showMessage(data.message||"Покупка питомца");
+      if(shopOpen)renderShop();
+    }
+
+    if(data.type==="petEquipped"){
+      equippedPet=data.petId;
+      updatePetAvatar();
     }
 
     if(data.type==="pickupCollected"){
@@ -719,6 +790,12 @@ function animate(time){
 
   // СБОР МОНЕТ
   checkPickupCollection(time);
+
+  if(petAvatar){
+    const behind=new THREE.Vector3(-1.25,0,0.65).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+    petAvatar.position.set(player.position.x+behind.x,player.position.y,player.position.z+behind.z);
+    petAvatar.rotation.y=player.rotation.y;
+  }
 
   // Открытие магазина при подходе к жёлтому порталу
   const nearShop=Math.hypot(player.position.x-14,player.position.z)<5.2;
