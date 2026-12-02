@@ -27,6 +27,8 @@ canvas{display:block;touch-action:none}
 #profileButton{position:fixed;right:18px;top:174px;z-index:8;background:#287b9e;font-size:14px;padding:11px 13px}
 #profilePanel{display:none;position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:86vh;overflow:auto;background:#20283af5;color:white;border:2px solid #64c9e8;border-radius:18px;padding:16px;box-shadow:0 12px 45px #0009}
 #profilePanel h2{text-align:center;margin:2px 0 12px}#profilePanel h3{margin:14px 0 7px;font-size:15px}#profilePanel button{font-size:13px;padding:9px 11px;margin:4px;background:#356b91}#profileClose{float:right;background:#a33!important}#profileBalance{display:flex;justify-content:center;gap:18px;background:#ffffff16;border-radius:12px;padding:12px;font-weight:bold}#profileProperties{background:#ffffff12;padding:10px;border-radius:12px;font-size:13px;line-height:1.7}#skinChoices,#savedSkins{display:flex;flex-wrap:wrap;gap:5px}#skinChoices button.selected{outline:2px solid #ffe36b;background:#287d53}#savedSkins .savedSkin{display:flex;align-items:center;gap:4px;background:#ffffff12;border-radius:9px;padding:5px}#savedSkins input{width:100px;min-width:0;padding:7px;border-radius:7px;border:0}
+
+#creatorPanel{display:none;position:fixed;z-index:60;inset:0;background:#10182af2;color:white;overflow:auto;padding:16px}#creatorCard{width:min(94vw,560px);margin:10px auto;background:#202d46;border:2px solid #7bd7ed;border-radius:18px;padding:16px}#creatorCard h2{text-align:center;margin:4px}#creatorCard h3{font-size:14px;margin:12px 0 5px}#creatorCard .choiceRow{display:flex;flex-wrap:wrap;gap:6px}#creatorCard button{font-size:13px;padding:9px 10px;background:#42698c}#creatorCard button.selected{background:#238b65;outline:2px solid #ffe27a}#creatorPreview{height:65px;text-align:center;font-size:42px}
 </style>
 </head>
 <body>
@@ -50,6 +52,8 @@ WASD — движение<br>
 <div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Поесть</button><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
 
 <div id="profilePanel"><button id="profileClose">✕</button><h2>👤 Профиль игрока</h2><div id="profileBalance"><span>🪙 <b id="profileCoins">1000</b></span><span>💎 <b id="profileCrystals">0</b></span></div><h3>📦 Свойства игрока</h3><div id="profileProperties">Загрузка данных…</div><h3>🎨 Смена скина</h3><div id="skinChoices"></div><h3>💾 Сохранённые скины (до 3)</h3><div id="savedSkins"></div><p style="font-size:12px;color:#d5dbea">Выбери цвет одежды, затем сохрани образ под своим названием.</p></div>
+
+<div id="creatorPanel"><div id="creatorCard"><h2>✨ Создай своего персонажа</h2><p style="text-align:center;font-size:13px">Выбери внешний вид. Создание скина бесплатно!</p><div id="creatorPreview">🧍</div><div id="creatorOptions"></div><button id="creatorDone" style="display:block;width:100%;margin-top:16px;background:#238b65;font-weight:bold">Готово! Войти в игру</button></div></div>
 <div id="nightmarePanel"><div id="nightmareCard"><h2>🌙 КОШМАР!</h2><p id="nightmareText">Тебе снится страшный сон. У тебя 3 жизни. Выбери действие!</p><b id="nightmareLives">❤️❤️❤️</b><div><button id="nightmareDodge">Увернуться</button><button id="nightmareHide">Спрятаться</button><button id="nightmareWake">Проснуться</button></div></div></div><div id="battlePanel"><button id="battleClose">✕</button><h2>⚔️ БОИ МД1</h2><p id="battleStatus">Выбери настройки боя</p><b>Количество игроков</b><div class="battleRow" id="battlePlayers"></div><b>Карта</b><div class="battleRow" id="battleMaps"></div><b>Оружие</b><div class="battleRow" id="battleWeapons"></div><b>Броня</b><div class="battleRow" id="battleArmor"></div><p>❤️ 50 жизней · 🛡️ Щит блокирует урон, пока поднят</p><button id="battleReady" style="background:#238b52">Готов к бою</button><button id="battleExit">Выйти</button></div><div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
 
 
@@ -409,7 +413,7 @@ function makeCharacter(color=0x3478d4){
 }
 
 // ИГРОК
-let player=makeCharacter();
+let player=buildLookAvatar(playerLook);
 player.position.set(0,0,8);
 
 // ДРУГИЕ ИГРОКИ
@@ -601,6 +605,51 @@ function updatePetAvatar(){
  scene.add(group);petAvatar=group;
 }
 
+
+const defaultLook={gender:"Мальчик",eyes:"Синие",shirt:"Синяя",pants:"Синие",shorts:"Нет",cap:"Без кепки",hair:"Короткие",glasses:"Без очков",girlOutfit:"Платье",skirt:"Розовая",shoes:"Кроссовки"};
+let playerLook=JSON.parse(localStorage.getItem("md1_player_look")||"null")||{...defaultLook};
+let creatorLook={...playerLook};
+const lookOptions={
+ gender:["Мальчик","Девочка"],eyes:["Синие","Зелёные","Карие","Узкие","Большие"],
+ shirt:["Красная","Синяя","Розовая","Жёлтая","Радужная"],
+ pants:["Красные","Синие","Жёлтые","Розовые","Разноцветные"],
+ shorts:["Нет","Шорты красные","Шорты синие","Шорты жёлтые","Шорты розовые","Шорты разноцветные"],
+ cap:["Красная","Синяя","Розовая","Радужная","Жёлтая","Без кепки"],
+ hair:["Короткие","Длинные","Без волос","Кудрявые"],
+ glasses:["Разноцветные","В крапинку","Красные","Розовые","Жёлтые","Без очков"],
+ girlOutfit:["Платье","Юбка"],skirt:["Розовая","Жёлтая","Красная в белый горошек","Фиолетовая","Простая красная"],
+ shoes:["Кроссовки","Туфли на каблуке"]
+};
+function lookColor(name,fallback){const map={"Красная":0xe34b4b,"Красные":0xe34b4b,"Синяя":0x3478d4,"Синие":0x3478d4,"Розовая":0xe879b5,"Розовые":0xe879b5,"Жёлтая":0xe8c83e,"Жёлтые":0xe8c83e,"Радужная":0x9b59d0,"Разноцветные":0x9b59d0,"Карие":0x754323,"Зелёные":0x31a65b};return map[name]||fallback;}
+function buildLookAvatar(look){
+ const shirt=look.gender==="Девочка"?(look.girlOutfit==="Платье"?look.skirt:look.skirt):look.shirt;
+ const pants=look.gender==="Девочка"?look.skirt:look.pants;
+ const avatar=makeCharacter(lookColor(shirt,0x3478d4));
+ const pantsMat=lookColor(pants,0x304b91);
+ avatar.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){const col=o.material.color.getHex();if(col===0x304b91)o.material.color.setHex(pantsMat);}});
+ const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:0.8});
+ const add=(geo,material,pos)=>{const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;avatar.add(m);};
+ if(look.gender==="Девочка"){
+  if(look.girlOutfit==="Платье")add(new THREE.BoxGeometry(1.12,0.95,0.65),mat(lookColor(look.skirt,0xe879b5)),[0,1.48,0]);
+  else add(new THREE.CylinderGeometry(0.42,0.7,0.62,8),mat(lookColor(look.skirt,0xe879b5)),[0,1.05,0]);
+ }
+ if(look.gender==="Мальчик"&&look.shorts!=="Нет"){const color=lookColor(look.shorts,0x304b91);avatar.traverse(o=>{if(o.isMesh&&o.material?.color&&o.material.color.getHex()===0x304b91)o.material.color.setHex(color);});}
+ if(look.cap!=="Без кепки") {const cap=mat(lookColor(look.cap,0xe34b4b));add(new THREE.SphereGeometry(0.47,16,8,0,Math.PI*2,0,Math.PI/2),cap,[0,3.32,0]);add(new THREE.BoxGeometry(0.55,0.07,0.35),cap,[0,3.28,0.35]);}
+ if(look.hair!=="Без волос"){const hair=mat(0x493024);if(look.hair==="Длинные")add(new THREE.BoxGeometry(0.9,0.9,0.28),hair,[0,2.83,-0.39]);if(look.hair==="Кудрявые")[-0.28,0,0.28].forEach(x=>add(new THREE.SphereGeometry(0.2,10,8),hair,[x,3.28,0]));}
+ if(look.glasses!=="Без очков"){const g=mat(look.glasses==="Красные"?0xe34b4b:look.glasses==="Розовые"?0xe879b5:look.glasses==="Жёлтые"?0xe8c83e:0x222222);add(new THREE.BoxGeometry(0.75,0.09,0.06),g,[0,2.94,0.43]);}
+ return avatar;
+}
+function applyPlayerLook(look){const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);player=buildLookAvatar(look);player.position.copy(pos);player.rotation.y=rot;currentSkinColor=lookColor(look.shirt,0x3478d4);}
+function renderCreator(){
+ const root=document.getElementById("creatorOptions");root.innerHTML="";
+ const keys=creatorLook.gender==="Мальчик"?["gender","eyes","shirt","pants","shorts","cap","hair","glasses"]:["gender","eyes","girlOutfit","skirt","shoes","cap","hair","glasses"];
+ const labels={gender:"Кем будет персонаж?",eyes:"Глаза",shirt:"Футболка",pants:"Штаны",shorts:"Шорты",cap:"Кепка",hair:"Волосы",glasses:"Очки",girlOutfit:"Одежда",skirt:"Цвет и вид юбки / платья",shoes:"Обувь"};
+ keys.forEach(key=>{const section=document.createElement("section");const h=document.createElement("h3");h.textContent=labels[key];section.appendChild(h);const row=document.createElement("div");row.className="choiceRow";lookOptions[key].forEach(value=>{const b=document.createElement("button");b.textContent=value;if(creatorLook[key]===value)b.classList.add("selected");b.onclick=()=>{creatorLook[key]=value;if(key==="gender"){creatorLook.gender=value;}renderCreator();};row.appendChild(b);});section.appendChild(row);root.appendChild(section);});
+ document.getElementById("creatorPreview").textContent=creatorLook.gender==="Девочка"?"👧":"👦";
+}
+function openCreator(){creatorLook={...playerLook};renderCreator();document.getElementById("creatorPanel").style.display="block";}
+document.getElementById("creatorDone").onclick=()=>{playerLook={...creatorLook};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);document.getElementById("creatorPanel").style.display="none";refreshProfile();showMessage("Твой персонаж готов!");};
+
 // ПРОФИЛЬ И СКИНЫ ИГРОКА
 let currentSkinColor=0x3478d4;
 const skinPalette=[["Синий",0x3478d4],["Красный",0xe34b4b],["Розовый",0xe879b5],["Жёлтый",0xe8c83e],["Радужный",0x9b59d0]];
@@ -618,6 +667,7 @@ function refreshProfile(){
 }
 document.getElementById("profileButton").onclick=()=>{document.getElementById("profilePanel").style.display="block";refreshProfile();};
 document.getElementById("profileClose").onclick=()=>document.getElementById("profilePanel").style.display="none";
+
 // ПОДКЛЮЧЕНИЕ
 function connect(){
   socket=new WebSocket(SERVER_URL);
@@ -828,6 +878,7 @@ renderer.domElement.addEventListener("wheel",e=>{
 // АНИМАЦИЯ
 function animate(time){
   requestAnimationFrame(animate);
+if(!localStorage.getItem("md1_player_look"))openCreator();
 
   const moving=!!(keys.w||keys.a||keys.s||keys.d);
   const delta=Math.min(0.05,(time-(animate.lastTime||time))/1000);animate.lastTime=time;
