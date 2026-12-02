@@ -546,18 +546,49 @@ document.getElementById("shopClose").addEventListener("click",closeShop);
 function updatePetAvatar(){
  if(petAvatar){scene.remove(petAvatar);petAvatar=null;}
  if(!equippedPet)return;
- const colors={cat:0xf0a34a,dog:0x9b6b43,parrot:0x28bd69,mouse:0x999999,hamster:0xd9b477};
+ const colors={cat:0xf0a34a,dog:0x9b6b43,parrot:0x28bd69,mouse:0x9aa0a6,hamster:0xd9b477};
  const group=new THREE.Group();
- const mat=new THREE.MeshStandardMaterial({color:colors[equippedPet]||0xcccccc});
- const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12),mat);body.position.y=0.48;group.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),mat);head.position.set(0,0.82,0.18);group.add(head);
- const eyeMat=new THREE.MeshStandardMaterial({color:0x171717});
- [-0.12,0.12].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8),eyeMat);eye.position.set(x,0.87,0.44);group.add(eye);});
- if(equippedPet==="cat"||equippedPet==="mouse"){
-  [-0.17,0.17].forEach(x=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.25,8),mat);ear.position.set(x,1.08,0.16);group.add(ear);});
+ const mat=new THREE.MeshStandardMaterial({color:colors[equippedPet]||0xcccccc,roughness:0.82});
+ const dark=new THREE.MeshStandardMaterial({color:0x3b3028,roughness:0.9});
+ const pink=new THREE.MeshStandardMaterial({color:0xf39ab8,roughness:0.8});
+ const white=new THREE.MeshStandardMaterial({color:0xf5f2e8,roughness:0.8});
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x171717,roughness:0.4});
+ const addSphere=(r,pos,material=mat)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material);m.position.set(...pos);group.add(m);return m;};
+ const addBox=(size,pos,material=mat,rotY=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.position.set(...pos);m.rotation.y=rotY;group.add(m);return m;};
+
+ // Тело, голова и лапки
+ addSphere(0.43,[0,0.5,0]);
+ addSphere(0.31,[0,0.84,0.2]);
+ [-0.19,0.19].forEach(x=>addSphere(0.13,[x,0.22,0.04]));
+ [-0.12,0.12].forEach(x=>addSphere(0.045,[x,0.9,0.47],eyeMat));
+
+ if(equippedPet==="cat"){
+   [-0.18,0.18].forEach(x=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.28,8),mat);ear.position.set(x,1.08,0.19);group.add(ear);});
+   [-0.1,0.1].forEach(x=>addSphere(0.07,[x,0.83,0.48],pink));
+   const tail=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.055,10,20,Math.PI*1.45),mat);tail.position.set(0.35,0.52,-0.05);tail.rotation.x=Math.PI/2;group.add(tail);
+ }
+ if(equippedPet==="dog"){
+   [-0.18,0.18].forEach(x=>{const ear=new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10),dark);ear.scale.set(0.8,1.2,0.6);ear.position.set(x,0.93,0.16);group.add(ear);});
+   addSphere(0.08,[0,0.79,0.48],dark);
+   const tail=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.42,10),mat);tail.position.set(0,0.65,-0.38);tail.rotation.x=-Math.PI/2;group.add(tail);
+ }
+ if(equippedPet==="mouse"){
+   [-0.18,0.18].forEach(x=>{addSphere(0.16,[x,1.03,0.17],pink);addSphere(0.11,[x,1.03,0.19],white);});
+   const tail=new THREE.Mesh(new THREE.TorusGeometry(0.25,0.035,8,18,Math.PI*1.35),pink);tail.position.set(0.32,0.42,-0.1);tail.rotation.x=Math.PI/2;group.add(tail);
+ }
+ if(equippedPet==="hamster"){
+   [-0.17,0.17].forEach(x=>addSphere(0.11,[x,0.97,0.19],pink));
+   addSphere(0.09,[0,0.78,0.5],pink);
+   addSphere(0.12,[0,0.49,0.43],white);
  }
  if(equippedPet==="parrot"){
-  const beak=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.22,8),new THREE.MeshStandardMaterial({color:0xffcc22}));beak.rotation.x=Math.PI/2;beak.position.set(0,0.78,0.48);group.add(beak);
+   const wingMat=new THREE.MeshStandardMaterial({color:0x1976d2,roughness:0.75});
+   const wing1=addSphere(0.22,[-0.38,0.55,0],wingMat);wing1.scale.set(0.65,1.15,0.35);
+   const wing2=addSphere(0.22,[0.38,0.55,0],wingMat);wing2.scale.set(0.65,1.15,0.35);
+   addSphere(0.13,[0,0.84,0.48],new THREE.MeshStandardMaterial({color:0xffd32a,roughness:0.75}));
+   const beak=addSphere(0.09,[0,0.78,0.52],new THREE.MeshStandardMaterial({color:0xffa000,roughness:0.7}));
+   beak.scale.set(1,0.65,1.3);
+   const crest=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.25,8),new THREE.MeshStandardMaterial({color:0xf44336,roughness:0.75}));crest.position.set(0,1.12,0.18);group.add(crest);
  }
  scene.add(group);petAvatar=group;
 }
@@ -832,7 +863,15 @@ function animate(time){
     petAvatar.rotation.y=player.rotation.y;
   }
 
-  if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;const gain=minutes>=30?100:minutes>=10?15:minutes>=5?5:0;roomSleep=Math.min(100,roomSleep+(gain?gain*nightmareResultFactor:0));if(gain){sleepStarted=0;nightmareResultFactor=1;}updateRoomStats();if(roomSleep>=100){sleepStarted=0;document.getElementById("sleepInfo").textContent="Сон полностью восстановлен!";showMessage("😴 Ты отлично отдохнул!");}}
+  // Потребности постепенно уменьшаются во время игры. Во время сна восстановление идёт вместо расхода сна.
+  const needsDelta=Math.min(0.05,(time-(animate.lastNeedsTime||time))/1000);animate.lastNeedsTime=time;
+  if(!sleepStarted&&!inRoom){
+    roomFood=Math.max(0,roomFood-needsDelta*0.11);
+    roomWater=Math.max(0,roomWater-needsDelta*0.15);
+    roomSleep=Math.max(0,roomSleep-needsDelta*0.045);
+  }
+  if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;const gain=minutes>=30?100:minutes>=10?15:minutes>=5?5:0;roomSleep=Math.min(100,roomSleep+(gain?gain*nightmareResultFactor:0));if(gain){sleepStarted=0;nightmareResultFactor=1;}if(roomSleep>=100){sleepStarted=0;document.getElementById("sleepInfo").textContent="Сон полностью восстановлен!";showMessage("😴 Ты отлично отдохнул!");}}
+  updateRoomStats();
 
   const nearBattle=!inRoom&&Math.hypot(player.position.x,player.position.z-24)<5.2;
   if(nearBattle&&!battleNear&&!battleOpen&&!battleActive){openBattle();showMessage("Выбери настройки боя!");}
