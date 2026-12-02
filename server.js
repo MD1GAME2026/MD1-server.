@@ -185,6 +185,33 @@ wss.on("connection", (ws) => {
       send(ws, { type: "walletUpdate", wallet, gained: pickup.value });
     }
 
+
+    if (message.type === "exchange" && ws.world && ws.playerId) {
+      const wallet = wallets.get(ws.playerId);
+      if (!wallet) return;
+      const direction = message.direction;
+      const cost = Number(message.cost);
+      const gain = Number(message.gain);
+      const allowed = direction === "coinsToCrystals"
+        ? [[500,1],[1000,5],[5000,10]]
+        : direction === "crystalsToCoins"
+          ? [[1,100],[5,2500],[50,10000]] : [];
+      if (!allowed.some(([c,g]) => c === cost && g === gain)) {
+        send(ws,{type:"exchangeResult",ok:false,message:"Такого обмена нет"});
+        return;
+      }
+      const currency = direction === "coinsToCrystals" ? "coins" : "crystals";
+      const reward = direction === "coinsToCrystals" ? "crystals" : "coins";
+      if (wallet[currency] < cost) {
+        send(ws,{type:"exchangeResult",ok:false,message:"Недостаточно средств для обмена"});
+        return;
+      }
+      wallet[currency] -= cost;
+      wallet[reward] += gain;
+      wallets.set(ws.playerId,wallet);
+      send(ws,{type:"exchangeResult",ok:true,wallet});
+    }
+
     if (message.type === "move" && ws.world && ws.playerId) {
       const player = ws.world.get(ws.playerId);
       if (!player) return;
