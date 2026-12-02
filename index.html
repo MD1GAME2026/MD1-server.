@@ -567,8 +567,19 @@ function animate(time){
     player.position.z=nextZ;
   }
 
-  if(dx||dz){
+  const isWalking=!!(dx||dz);
+  if(isWalking){
     player.rotation.y=Math.atan2(dx,dz);
+  }
+
+  // Простая походка: руки и ноги двигаются в противофазе
+  const limbs=player.userData.limbs;
+  if(limbs){
+    const swing=isWalking?Math.sin(time*0.012)*0.48:0;
+    limbs.leftArm.rotation.x=swing;
+    limbs.rightArm.rotation.x=-swing;
+    limbs.leftLeg.rotation.x=-swing;
+    limbs.rightLeg.rotation.x=swing;
   }
 
   // ПРЫЖОК
