@@ -25,6 +25,7 @@ const ITEM_CATALOG = {
  swordWood:{coins:300,kind:"weapon"},bowWood:{coins:400,kind:"weapon"},axeWood:{coins:350,kind:"weapon"},hammerWood:{coins:400,kind:"weapon"},shieldWood:{coins:300,kind:"weapon"},
  swordStone:{coins:700,kind:"weapon"},bowStone:{coins:800,kind:"weapon"},axeStone:{coins:750,kind:"weapon"},hammerStone:{coins:800,kind:"weapon"},shieldStone:{coins:700,kind:"weapon"},
  swordIron:{coins:1500,kind:"weapon"},bowIron:{coins:1700,kind:"weapon"},axeIron:{coins:1600,kind:"weapon"},hammerIron:{coins:1700,kind:"weapon"},shieldIron:{coins:1500,kind:"weapon"},
+ armorBronze:{coins:1200,kind:"armor"},armorSilver:{coins:2500,kind:"armor"},armorDiamond:{coins:5000,kind:"armor"},
  hugeJump:{coins:1250,kind:"potion"},flash:{coins:1250,kind:"potion"},healer:{coins:1400,kind:"potion"},extraHearts:{coins:1500,kind:"potion"}
 };
 const PET_CATALOG = { cat:{coins:2000,crystals:20}, dog:{coins:2000,crystals:20}, parrot:{coins:3000,crystals:50}, mouse:{coins:3000,crystals:30}, hamster:{coins:3000,crystals:30} };
@@ -266,9 +267,14 @@ wss.on("connection", (ws) => {
     if(message.type==="battleJoin"&&ws.world&&ws.playerId){
       const desired=Math.max(2,Math.min(10,Number(message.desired)||2));
       const sid=String(message.serverId||"server-1");
+      const armor=String(message.armor||"Деревянная");
+      const armorItem={"Бронзовая":"armorBronze","Серебряная":"armorSilver","Алмазная":"armorDiamond"}[armor];
+      const ownedArmor=inventories.get(ws.playerId)||{};
+      if(armorItem&&!(ownedArmor[armorItem]>0)){send(ws,{type:"error",message:"Сначала купи эту броню в магазине!"});return;}
+      if(!["Деревянная","Бронзовая","Серебряная","Алмазная"].includes(armor)){send(ws,{type:"error",message:"Неизвестный тип брони"});return;}
       let q=battleQueues.get(sid)||{players:new Map(),desired,mapVotes:new Map()};
       if(q.players.size===0)q.desired=desired;
-      q.players.set(ws.playerId,{ws,map:String(message.map||"Лес"),weapon:String(message.weapon||"Меч"),armor:String(message.armor||"Деревянная")});
+      q.players.set(ws.playerId,{ws,map:String(message.map||"Лес"),weapon:String(message.weapon||"Меч"),armor});
       q.mapVotes.set(ws.playerId,String(message.map||"Лес"));
       battleQueues.set(sid,q);
       for(const p of q.players.values())send(p.ws,{type:"battleQueue",count:q.players.size,desired:q.desired});
