@@ -159,6 +159,7 @@ wss.on("connection", (ws) => {
         type: "welcome",
         wallet,
         pets,
+        inventory,
         pickups: worldState.pickups.filter(p => !worldState.collected.has(p.id)),
         playerId,
         players: [...world.entries()]
