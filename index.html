@@ -648,11 +648,12 @@ function renderCreator(){
  document.getElementById("creatorPreview").textContent=creatorLook.gender==="Девочка"?"👧":"👦";
 }
 function openCreator(){creatorLook={...playerLook};renderCreator();document.getElementById("creatorPanel").style.display="block";}
-applyPlayerLook(playerLook);
+
 document.getElementById("creatorDone").onclick=()=>{playerLook={...creatorLook};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);document.getElementById("creatorPanel").style.display="none";refreshProfile();showMessage("Твой персонаж готов!");};
 
 // ПРОФИЛЬ И СКИНЫ ИГРОКА
 let currentSkinColor=0x3478d4;
+applyPlayerLook(playerLook);
 const skinPalette=[["Синий",0x3478d4],["Красный",0xe34b4b],["Розовый",0xe879b5],["Жёлтый",0xe8c83e],["Радужный",0x9b59d0]];
 let savedSkins=JSON.parse(localStorage.getItem("md1_saved_skins")||"[]");
 function refreshProfile(){
