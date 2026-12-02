@@ -863,12 +863,13 @@ function animate(time){
     petAvatar.rotation.y=player.rotation.y;
   }
 
-  // Потребности постепенно уменьшаются во время игры. Во время сна восстановление идёт вместо расхода сна.
+  // Потребности постепенно уменьшаются всё время, пока игрок находится в игре.
+  // Еда и вода расходуются быстрее, сон — медленнее. Во время сна сон восстанавливается.
   const needsDelta=Math.min(0.05,(time-(animate.lastNeedsTime||time))/1000);animate.lastNeedsTime=time;
-  if(!sleepStarted&&!inRoom){
-    roomFood=Math.max(0,roomFood-needsDelta*0.11);
-    roomWater=Math.max(0,roomWater-needsDelta*0.15);
-    roomSleep=Math.max(0,roomSleep-needsDelta*0.045);
+  roomFood=Math.max(0,roomFood-needsDelta*0.18);
+  roomWater=Math.max(0,roomWater-needsDelta*0.22);
+  if(!sleepStarted){
+    roomSleep=Math.max(0,roomSleep-needsDelta*0.06);
   }
   if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;const gain=minutes>=30?100:minutes>=10?15:minutes>=5?5:0;roomSleep=Math.min(100,roomSleep+(gain?gain*nightmareResultFactor:0));if(gain){sleepStarted=0;nightmareResultFactor=1;}if(roomSleep>=100){sleepStarted=0;document.getElementById("sleepInfo").textContent="Сон полностью восстановлен!";showMessage("😴 Ты отлично отдохнул!");}}
   updateRoomStats();
