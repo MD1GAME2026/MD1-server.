@@ -78,7 +78,7 @@ scene.add(sun);
 
 const obstacles = [];
 const PLAYER_RADIUS = 0.55;
-const MAP_LIMIT = 87.5;
+const MAP_LIMIT = 180;
 
 function addObstacle(x,z,width,depth){
   obstacles.push({
@@ -472,7 +472,7 @@ function createRoom(){
  roomBlock(5,0.15,125,3.2,0.25,2.8,0x7fc9e8);roomBlock(3.5,1.4,126.2,0.12,2.5,0.12,0x8bd8ee);roomBlock(6.5,1.4,126.2,0.12,2.5,0.12,0x8bd8ee);
  roomBlock(5,0.65,117,2.2,1.3,1.5,0x9b6b45);roomBlock(5,1.45,117,0.25,0.25,0.25,0xff5555);
 }
-createRoom();
+createRoom();\n// Боевая арена за городом\nblock(0,-0.45,155,70,0.8,70,0x65745b);\nblock(0,0,120,18,0.3,16,0xd7c3a4);
 function updateRoomStats(){document.getElementById("roomStats").textContent="🍎 Сытость: "+Math.round(roomFood)+"% · 💧 Вода: "+Math.round(roomWater)+"% · 😴 Сон: "+Math.round(roomSleep)+"%";}
 function enterRoom(){if(inRoom)return;inRoom=true;closeShop();player.position.set(0,0,116);cameraYaw=0;cameraDistance=9;document.getElementById("roomPanel").style.display="block";showMessage("Ты дома! Отдохни перед новым приключением.");updateRoomStats();}
 function leaveRoom(){inRoom=false;document.getElementById("roomPanel").style.display="none";player.position.set(0,0,8);showMessage("Ты вернулся в город!");}
@@ -603,9 +603,9 @@ function connect(){
     const data=JSON.parse(event.data);
 
     if(data.type==="battleQueue"){document.getElementById("battleStatus").textContent="В очереди: "+data.count+" из "+data.desired+" игроков";}
-    if(data.type==="battleStart"){battleActive=true;battleLives=50;player.position.set(data.spawn.x,0,data.spawn.z);document.getElementById("battleStatus").textContent="Бой начался! Карта: "+data.map+" · Жизни: 50";showMessage("⚔️ Бой начался!");}
-    if(data.type==="battleUpdate"){battleLives=data.lives;document.getElementById("battleStatus").textContent="❤️ Жизни: "+battleLives+" · "+(data.message||"Бой идёт");if(battleLives<=0){battleActive=false;showMessage("Ты выбыл из боя!");}}
-    if(data.type==="battleResult"){battleActive=false;document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);}
+    if(data.type==="battleStart"){battleActive=true;battleLives=50;closeBattle();player.position.set(data.spawn.x,0,data.spawn.z);document.getElementById("battleAttack").style.display="block";document.getElementById("battleBlock").style.display="block";showMessage("⚔️ Бой начался! Карта: "+data.map);}
+    if(data.type==="battleUpdate"){battleLives=data.lives;document.getElementById("battleStatus").textContent="❤️ Жизни: "+battleLives+" · "+(data.message||"Бой идёт");if(battleLives<=0){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";showMessage("Ты выбыл из боя!");}}
+    if(data.type==="battleResult"){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);player.position.set(0,0,8);}
     if(data.type==="welcome"){
       if(data.wallet) updateWallet(data.wallet);
       ownedPets=data.pets||[];
