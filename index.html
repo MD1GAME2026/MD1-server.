@@ -455,13 +455,13 @@ function renderShop(){
  });
  const content=document.getElementById("shopContent");content.innerHTML="";
  const rows=activeShopSection==="coins"?[
-  ["100 монет","1 кристалл","1 crystal",100,1],
-  ["2 500 монет","5 кристаллов","5 crystals",2500,5],
-  ["10 000 монет","50 кристаллов","50 crystals",10000,50]
+  ["100 монет","1 кристалл","1 crystal",1,100],
+  ["2 500 монет","5 кристаллов","5 crystals",5,2500],
+  ["10 000 монет","50 кристаллов","50 crystals",50,10000]
  ]:activeShopSection==="crystals"?[
-  ["1 кристалл","500 монет","500 coins",1,500],
-  ["5 кристаллов","1 000 монет","1000 coins",5,1000],
-  ["10 кристаллов","5 000 монет","5000 coins",10,5000]
+  ["1 кристалл","500 монет","500 coins",500,1],
+  ["5 кристаллов","1 000 монет","1000 coins",1000,5],
+  ["10 кристаллов","5 000 монет","5000 coins",5000,10]
  ]:[];
  if(rows.length){
   rows.forEach(([title,subtitle,label,cost,gain])=>{
