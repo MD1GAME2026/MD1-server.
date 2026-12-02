@@ -138,38 +138,71 @@ const water=new THREE.Mesh(
 water.position.set(0,1,0);
 scene.add(water);
 
-// ДОМА
+// ДОМА — цветные фасады, крыши, окна и двери
+const houseColors=[0xffcc66,0xff8888,0x99bbff,0xdd99ff];
 for(let i=0;i<16;i++){
   const x=(i%4)*24-36;
   const z=Math.floor(i/4)*28-42;
-  const h=6+Math.random()*12;
+  const h=8+(i%3)*2;
+  const houseColor=houseColors[i%4];
 
-  block(
-    x,h/2,z,12,h,12,
-    [0xffcc66,0xff8888,0x99bbff,0xdd99ff][i%4],
-    true
+  block(x,h/2,z,12,h,12,houseColor,true);
+
+  const roof=new THREE.Mesh(
+    new THREE.ConeGeometry(9.2,4,4),
+    new THREE.MeshStandardMaterial({color:[0x8b3d32,0x526b8d,0x6b496f,0x7b593c][i%4]})
   );
+  roof.position.set(x,h+2,z);
+  roof.rotation.y=Math.PI/4;
+  roof.castShadow=true;
+  scene.add(roof);
 
-  block(x,h+1,z,13,2,13,0x663333);
+  // Фасадные окна и дверь
+  block(x-3,h*0.62,z+6.08,2.2,2.2,0.12,0xaee8ff);
+  block(x+3,h*0.62,z+6.08,2.2,2.2,0.12,0xaee8ff);
+  block(x,h*0.27,z+6.12,2,3,0.18,0x70452b);
+  block(x,h*0.27,z+6.23,0.18,0.18,0.08,0xffd34e);
 }
 
-// ДЕРЕВЬЯ
-for(let i=0;i<35;i++){
-  const x=Math.random()*150-75;
-  const z=Math.random()*150-75;
+// ДЕРЕВЬЯ — фиксированные места, не закрывают дороги и порталы
+const treePositions=[
+  [-70,-70],[-55,-70],[-25,-70],[25,-70],[55,-70],[70,-70],
+  [-70,-48],[-55,-20],[-55,20],[-70,48],
+  [70,-48],[55,-20],[55,20],[70,48],
+  [-70,70],[-50,70],[-25,70],[25,70],[50,70],[70,70],
+  [-48,-60],[-48,60],[48,-60],[48,60]
+];
 
-  if(Math.abs(x)<12||Math.abs(z)<12) continue;
-
-  block(x,1,z,1,2,1,0x885522,true);
+treePositions.forEach(([x,z],i)=>{
+  block(x,1.2,z,0.8,2.4,0.8,0x80502b,true);
 
   const crown=new THREE.Mesh(
-    new THREE.SphereGeometry(2.5,10,8),
-    new THREE.MeshStandardMaterial({color:0x228833})
+    new THREE.SphereGeometry(2.8,12,10),
+    new THREE.MeshStandardMaterial({color:i%3===0?0x2d963f:0x228833})
   );
-
-  crown.position.set(x,3,z);
+  crown.position.set(x,4,z);
+  crown.castShadow=true;
   scene.add(crown);
+});
+
+// УЛИЧНЫЕ ФОНАРИ — вдоль главных дорог
+function addStreetLamp(x,z){
+  block(x,2.3,z,0.28,4.6,0.28,0x444444);
+  block(x,4.65,z,1.2,0.18,0.45,0x333333);
+  const glow=new THREE.Mesh(
+    new THREE.SphereGeometry(0.42,12,10),
+    new THREE.MeshStandardMaterial({
+      color:0xffedaa,
+      emissive:0xffcc66,
+      emissiveIntensity:0.8
+    })
+  );
+  glow.position.set(x,4.9,z);
+  scene.add(glow);
 }
+[[-8,-68],[-8,-48],[-8,48],[-8,68],[8,-68],[8,-48],[8,48],[8,68],
+ [-68,-8],[-48,-8],[48,-8],[68,-8],[-68,8],[-48,8],[48,8],[68,8]
+].forEach(([x,z])=>addStreetLamp(x,z));
 
 // ПОРТАЛЫ
 const portalColors=[0x22aaff,0xffbb22,0xaa44ff,0x22cc88,0xff4444];
