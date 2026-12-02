@@ -15,7 +15,57 @@ app.get("/health", (req, res) => {
 });
 
 const worlds = new Map();
+const wallets = new Map();
 const MAX_PLAYERS = 100;
+
+// Общие для каждого сервера монеты. Их расположение одинаково у всех игроков.
+function createPickups() {
+  const types = [
+    { count: 500, value: 5, kind: "bronze" },
+    { count: 100, value: 15, kind: "silver" },
+    { count: 50, value: 50, kind: "gold" },
+    { count: 10, value: 100, kind: "ruby" },
+    { count: 5, value: 500, kind: "diamond" },
+    { count: 1, value: 1000, kind: "crown" }
+  ];
+  let seed = 20261202;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const pickups = [];
+  for (const type of types) {
+    for (let i = 0; i < type.count; i++) {
+      let x = 0, z = 0, attempts = 0;
+      do {
+        x = -82 + random() * 164;
+        z = -82 + random() * 164;
+        attempts++;
+      } while (
+        attempts < 100 &&
+        (Math.abs(x) < 9 || Math.abs(z) < 9 ||
+         (Math.abs(x) < 18 && Math.abs(z) < 18))
+      );
+      pickups.push({
+        id: type.kind + "-" + i,
+        x: Math.round(x * 10) / 10,
+        z: Math.round(z * 10) / 10,
+        value: type.value,
+        kind: type.kind
+      });
+    }
+  }
+  return pickups;
+}
+
+function getWorldState(id) {
+  if (!worldStates.has(id)) {
+    worldStates.set(id, { pickups: createPickups(), collected: new Set() });
+  }
+  return worldStates.get(id);
+}
+
+const worldStates = new Map();
 
 function getWorld(id) {
   if (!worlds.has(id)) {
@@ -85,8 +135,14 @@ wss.on("connection", (ws) => {
 
       world.set(playerId, player);
 
+      if (!wallets.has(playerId)) wallets.set(playerId, { coins: 1000, crystals: 0 });
+      const wallet = wallets.get(playerId);
+      const worldState = getWorldState(serverId);
+
       send(ws, {
         type: "welcome",
+        wallet,
+        pickups: worldState.pickups.filter(p => !worldState.collected.has(p.id)),
         playerId,
         players: [...world.entries()]
           .filter(([id]) => id !== playerId)
@@ -109,6 +165,24 @@ wss.on("connection", (ws) => {
           rotation: player.rotation
         }
       }, ws);
+    }
+
+    if (message.type === "collectPickup" && ws.world && ws.playerId) {
+      const player = ws.world.get(ws.playerId);
+      if (!player) return;
+      const worldState = getWorldState(String(message.serverId || "server-1"));
+      const pickup = worldState.pickups.find(p => p.id === message.pickupId);
+      if (!pickup || worldState.collected.has(pickup.id)) return;
+      const distance = Math.hypot(player.x - pickup.x, player.z - pickup.z);
+      if (distance > 2.2) return;
+
+      worldState.collected.add(pickup.id);
+      const wallet = wallets.get(ws.playerId) || { coins: 1000, crystals: 0 };
+      wallet.coins += pickup.value;
+      wallets.set(ws.playerId, wallet);
+
+      broadcast(ws.world, { type: "pickupCollected", pickupId: pickup.id, playerId: ws.playerId });
+      send(ws, { type: "walletUpdate", wallet, gained: pickup.value });
     }
 
     if (message.type === "move" && ws.world && ws.playerId) {
