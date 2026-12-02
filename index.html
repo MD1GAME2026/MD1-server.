@@ -198,14 +198,44 @@ portalNames.forEach((name,i)=>{
     new THREE.MeshStandardMaterial({
       color:portalColors[i],
       emissive:portalColors[i],
-      emissiveIntensity:0.5
+      emissiveIntensity:0.8
     })
   );
 
+  // Вертикальное светящееся кольцо, хорошо видимое издалека
+  ring.rotation.x=Math.PI/2;
   ring.position.set(x,2.5,z);
   scene.add(ring);
+
+  // Название портала над кольцом
+  const labelCanvas=document.createElement("canvas");
+  labelCanvas.width=512;
+  labelCanvas.height=128;
+  const labelCtx=labelCanvas.getContext("2d");
+  labelCtx.clearRect(0,0,512,128);
+  labelCtx.font="bold 44px Arial";
+  labelCtx.textAlign="center";
+  labelCtx.textBaseline="middle";
+  labelCtx.fillStyle="#ffffff";
+  labelCtx.strokeStyle="#222222";
+  labelCtx.lineWidth=8;
+  labelCtx.strokeText(name,256,64);
+  labelCtx.fillText(name,256,64);
+
+  const labelTexture=new THREE.CanvasTexture(labelCanvas);
+  const labelMaterial=new THREE.SpriteMaterial({
+    map:labelTexture,
+    transparent:true,
+    depthTest:false
+  });
+  const label=new THREE.Sprite(labelMaterial);
+  label.scale.set(6,1.5,1);
+  label.position.set(x,5.4,z);
+  scene.add(label);
 });
+
 // ПЕРСОНАЖ
+
 function makeCharacter(color=0xffbb88){
   const group=new THREE.Group();
 
