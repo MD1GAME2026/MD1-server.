@@ -267,32 +267,75 @@ portalNames.forEach((name,i)=>{
   scene.add(label);
 });
 
-// ПЕРСОНАЖ
+// ПЕРСОНАЖ — полноценный стилизованный 3D-аватар
 
-function makeCharacter(color=0xffbb88){
+function makeCharacter(color=0x3478d4){
   const group=new THREE.Group();
 
-  const body=new THREE.Mesh(
-    new THREE.BoxGeometry(1,1.4,0.55),
-    new THREE.MeshStandardMaterial({color})
-  );
-  body.position.y=1.5;
-  group.add(body);
+  const skinMat=new THREE.MeshStandardMaterial({color:0xffd0a5,roughness:0.82});
+  const shirtMat=new THREE.MeshStandardMaterial({color,roughness:0.78});
+  const pantsMat=new THREE.MeshStandardMaterial({color:0x304b91,roughness:0.85});
+  const shoeMat=new THREE.MeshStandardMaterial({color:0x252a35,roughness:0.8});
+  const hairMat=new THREE.MeshStandardMaterial({color:0x493024,roughness:0.9});
+  const eyeMat=new THREE.MeshStandardMaterial({color:0x202638});
+  const whiteMat=new THREE.MeshStandardMaterial({color:0xffffff});
 
-  const head=new THREE.Mesh(
-    new THREE.BoxGeometry(0.8,0.8,0.8),
-    new THREE.MeshStandardMaterial({color:0xffd0a0})
-  );
-  head.position.y=2.65;
-  group.add(head);
+  function part(parent,geometry,material,x,y,z){
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  }
 
-  const legs=new THREE.Mesh(
-    new THREE.BoxGeometry(0.8,0.9,0.5),
-    new THREE.MeshStandardMaterial({color:0x3344aa})
-  );
-  legs.position.y=0.45;
-  group.add(legs);
+  // Ноги и обувь — отдельные подвижные части
+  const leftLeg=new THREE.Group();
+  leftLeg.position.set(-0.27,1.02,0);
+  group.add(leftLeg);
+  part(leftLeg,new THREE.BoxGeometry(0.38,0.92,0.42),pantsMat,0,-0.43,0);
+  part(leftLeg,new THREE.BoxGeometry(0.42,0.22,0.62),shoeMat,0,-0.91,0.09);
 
+  const rightLeg=new THREE.Group();
+  rightLeg.position.set(0.27,1.02,0);
+  group.add(rightLeg);
+  part(rightLeg,new THREE.BoxGeometry(0.38,0.92,0.42),pantsMat,0,-0.43,0);
+  part(rightLeg,new THREE.BoxGeometry(0.42,0.22,0.62),shoeMat,0,-0.91,0.09);
+
+  // Корпус, футболка и ворот
+  part(group,new THREE.BoxGeometry(1.02,1.18,0.56),shirtMat,0,1.72,0);
+  part(group,new THREE.BoxGeometry(0.34,0.18,0.34),skinMat,0,2.39,0);
+
+  // Руки с плечевыми шарнирами
+  const leftArm=new THREE.Group();
+  leftArm.position.set(-0.68,2.18,0);
+  group.add(leftArm);
+  part(leftArm,new THREE.BoxGeometry(0.34,0.9,0.38),shirtMat,0,-0.39,0);
+  part(leftArm,new THREE.SphereGeometry(0.19,12,10),skinMat,0,-0.87,0);
+
+  const rightArm=new THREE.Group();
+  rightArm.position.set(0.68,2.18,0);
+  group.add(rightArm);
+  part(rightArm,new THREE.BoxGeometry(0.34,0.9,0.38),shirtMat,0,-0.39,0);
+  part(rightArm,new THREE.SphereGeometry(0.19,12,10),skinMat,0,-0.87,0);
+
+  // Голова, волосы и лицо
+  part(group,new THREE.BoxGeometry(0.82,0.86,0.78),skinMat,0,2.86,0);
+  part(group,new THREE.BoxGeometry(0.86,0.22,0.82),hairMat,0,3.3,-0.015);
+  part(group,new THREE.BoxGeometry(0.18,0.22,0.18),hairMat,-0.31,3.16,0.22);
+  part(group,new THREE.BoxGeometry(0.18,0.22,0.18),hairMat,0.31,3.16,0.22);
+
+  // Глаза смотрят вперёд (+Z), добавлены белки и зрачки
+  part(group,new THREE.BoxGeometry(0.17,0.19,0.035),whiteMat,-0.18,2.91,0.402);
+  part(group,new THREE.BoxGeometry(0.17,0.19,0.035),whiteMat,0.18,2.91,0.402);
+  part(group,new THREE.BoxGeometry(0.075,0.12,0.025),eyeMat,-0.16,2.9,0.426);
+  part(group,new THREE.BoxGeometry(0.075,0.12,0.025),eyeMat,0.2,2.9,0.426);
+  part(group,new THREE.BoxGeometry(0.2,0.045,0.025),hairMat,0,2.66,0.408);
+
+  // Небольшой яркий значок на футболке
+  part(group,new THREE.BoxGeometry(0.2,0.2,0.035),new THREE.MeshStandardMaterial({color:0xffdf55}),0,1.85,0.3);
+
+  group.userData.limbs={leftArm,rightArm,leftLeg,rightLeg};
   scene.add(group);
   return group;
 }
