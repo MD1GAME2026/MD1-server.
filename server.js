@@ -17,8 +17,20 @@ app.get("/health", (req, res) => {
 const worlds = new Map();
 const wallets = new Map();
 const playerPets = new Map();
+const inventories = new Map();
+const ITEM_CATALOG = {
+ apple:{coins:500,crystals:1,kind:"food",effect:1},watermelon:{coins:1500,crystals:10,kind:"food",effect:5},melon:{coins:2500,crystals:15,kind:"food",effect:10},
+ sofa:{coins:500,kind:"furniture"},bed:{coins:500,kind:"furniture"},lamp:{coins:500,kind:"furniture"},armchair:{coins:750,kind:"furniture"},table:{coins:750,kind:"furniture"},computer:{coins:1000,kind:"furniture"},
+ petSkin1:{coins:500,crystals:1,kind:"petSkin"},petSkin2:{coins:700,crystals:5,kind:"petSkin"},petSkin3:{coins:900,crystals:10,kind:"petSkin"},petSkin4:{coins:1000,crystals:15,kind:"petSkin"},petSkin5:{coins:5000,crystals:75,kind:"petSkin"},
+ swordWood:{coins:300,kind:"weapon"},bowWood:{coins:400,kind:"weapon"},axeWood:{coins:350,kind:"weapon"},hammerWood:{coins:400,kind:"weapon"},shieldWood:{coins:300,kind:"weapon"},
+ swordStone:{coins:700,kind:"weapon"},bowStone:{coins:800,kind:"weapon"},axeStone:{coins:750,kind:"weapon"},hammerStone:{coins:800,kind:"weapon"},shieldStone:{coins:700,kind:"weapon"},
+ swordIron:{coins:1500,kind:"weapon"},bowIron:{coins:1700,kind:"weapon"},axeIron:{coins:1600,kind:"weapon"},hammerIron:{coins:1700,kind:"weapon"},shieldIron:{coins:1500,kind:"weapon"},
+ hugeJump:{coins:1250,kind:"potion"},flash:{coins:1250,kind:"potion"},healer:{coins:1400,kind:"potion"},extraHearts:{coins:1500,kind:"potion"}
+};
 const PET_CATALOG = { cat:{coins:2000,crystals:20}, dog:{coins:2000,crystals:20}, parrot:{coins:3000,crystals:50}, mouse:{coins:3000,crystals:30}, hamster:{coins:3000,crystals:30} };
-const MAX_PLAYERS = 100;\nconst battleQueues = new Map();\nconst battleMatches = new Map();
+const MAX_PLAYERS = 100;
+const battleQueues = new Map();
+const battleMatches = new Map();
 
 // Общие для каждого сервера монеты. Их расположение одинаково у всех игроков.
 function createPickups() {
@@ -140,6 +152,7 @@ wss.on("connection", (ws) => {
       if (!wallets.has(playerId)) wallets.set(playerId, { coins: 1000, crystals: 0 });
       const wallet = wallets.get(playerId);
       const pets = playerPets.get(playerId) || [];
+      const inventory = inventories.get(playerId) || {};
       const worldState = getWorldState(serverId);
 
       send(ws, {
@@ -282,6 +295,17 @@ wss.on("connection", (ws) => {
       const alive=[...m.players.values()].filter(f=>f.lives>0);
       if(alive.length<=1){for(const f of m.players.values())send(f.ws,{type:"battleResult",message:f.lives>0?"Победа! Награда: 1000 монет":"Бой завершён"});battleMatches.delete(sid);}
     }
+    if(message.type==="buyItem"&&ws.world&&ws.playerId){
+      const id=String(message.itemId||""),currency=message.currency==="crystals"?"crystals":"coins",item=ITEM_CATALOG[id],wallet=wallets.get(ws.playerId);
+      if(!item||!wallet){send(ws,{type:"itemPurchaseResult",ok:false,message:"Товар не найден"});return;}
+      const price=item[currency];
+      if(price==null){send(ws,{type:"itemPurchaseResult",ok:false,message:"Этот товар нельзя купить за выбранную валюту"});return;}
+      const inv=inventories.get(ws.playerId)||{};
+      if(wallet[currency]<price){send(ws,{type:"itemPurchaseResult",ok:false,message:"Недостаточно средств",wallet,inventory:inv});return;}
+      wallet[currency]-=price;inv[id]=(inv[id]||0)+1;wallets.set(ws.playerId,wallet);inventories.set(ws.playerId,inv);
+      send(ws,{type:"itemPurchaseResult",ok:true,message:"Покупка успешна!",wallet,inventory:inv});
+    }
+
     if (message.type === "move" && ws.world && ws.playerId) {
       const player = ws.world.get(ws.playerId);
       if (!player) return;
