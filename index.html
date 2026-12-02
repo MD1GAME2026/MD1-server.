@@ -11,6 +11,8 @@ body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif}
 #hud{position:fixed;top:12px;left:12px;z-index:5;color:white;text-shadow:1px 2px 3px #333}
 #hud h2{margin:0 0 8px}
 #status{background:#222a;padding:8px;border-radius:10px;font-size:13px}
+#wallet{margin-top:7px;background:#222c;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:bold;display:flex;gap:12px}
+.currency{white-space:nowrap}
 #help{position:fixed;top:12px;right:12px;background:#222a;color:white;padding:10px;border-radius:10px;font-size:12px;text-align:right}
 #controls{position:fixed;bottom:20px;left:15px;z-index:5;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
 button{border:0;border-radius:12px;background:#222b;color:white;padding:14px;font-size:18px;touch-action:none}
@@ -23,6 +25,7 @@ canvas{display:block;touch-action:none}
 <div id="hud">
 <h2>🌍 МД1</h2>
 <div id="status">Подключение...</div>
+<div id="wallet"><span class="currency">🪙 <b id="coins">1000</b></span><span class="currency">💎 <b id="crystals">0</b></span></div>
 </div>
 <div id="help">
 WASD — движение<br>
@@ -267,6 +270,56 @@ portalNames.forEach((name,i)=>{
   scene.add(label);
 });
 
+// МОНЕТЫ НА КАРТЕ — общие предметы, синхронизированные сервером
+const pickupMeshes = new Map();
+const pickupGeometry = new THREE.CylinderGeometry(0.42,0.42,0.12,20);
+const pickupMaterials = {
+  bronze:new THREE.MeshStandardMaterial({color:0xd58a35,metalness:0.65,roughness:0.3,emissive:0x4a2100}),
+  silver:new THREE.MeshStandardMaterial({color:0xd9e1e8,metalness:0.8,roughness:0.25}),
+  gold:new THREE.MeshStandardMaterial({color:0xffd42a,metalness:0.8,roughness:0.22,emissive:0x493600}),
+  ruby:new THREE.MeshStandardMaterial({color:0xff4058,metalness:0.55,roughness:0.25,emissive:0x4a0010}),
+  diamond:new THREE.MeshStandardMaterial({color:0x45e5ff,metalness:0.7,roughness:0.18,emissive:0x004455}),
+  crown:new THREE.MeshStandardMaterial({color:0xc58bff,metalness:0.75,roughness:0.2,emissive:0x30004a})
+};
+
+function addPickup(data){
+  if(pickupMeshes.has(data.id)) return;
+  const mesh=new THREE.Mesh(pickupGeometry,pickupMaterials[data.kind]||pickupMaterials.bronze);
+  mesh.position.set(data.x,0.75,data.z);
+  mesh.rotation.x=Math.PI/2;
+  mesh.castShadow=true;
+  mesh.userData.pickupId=data.id;
+  mesh.userData.value=data.value;
+  scene.add(mesh);
+  pickupMeshes.set(data.id,mesh);
+}
+
+function removePickup(id){
+  const mesh=pickupMeshes.get(id);
+  if(mesh){
+    scene.remove(mesh);
+    pickupMeshes.delete(id);
+  }
+}
+
+function updateWallet(wallet){
+  document.getElementById("coins").textContent=wallet.coins;
+  document.getElementById("crystals").textContent=wallet.crystals;
+}
+
+let pickupSendAt=0;
+
+function checkPickupCollection(time){
+  if(!socket || socket.readyState!==WebSocket.OPEN || time-pickupSendAt<180) return;
+  for(const [id,mesh] of pickupMeshes){
+    if(Math.hypot(player.position.x-mesh.position.x,player.position.z-mesh.position.z)<1.55){
+      socket.send(JSON.stringify({type:"collectPickup",serverId:"server-1",pickupId:id}));
+      pickupSendAt=time;
+      break;
+    }
+  }
+}
+
 // ПЕРСОНАЖ — полноценный стилизованный 3D-аватар
 
 function makeCharacter(color=0x3478d4){
@@ -394,9 +447,20 @@ function connect(){
     const data=JSON.parse(event.data);
 
     if(data.type==="welcome"){
+      if(data.wallet) updateWallet(data.wallet);
+      data.pickups?.forEach(addPickup);
       online=(data.players?.length||0)+1;
       data.players?.forEach(addOther);
       updateStatus("🟢 В сети");
+    }
+
+    if(data.type==="walletUpdate"){
+      updateWallet(data.wallet);
+      showMessage("🪙 +"+data.gained+" монет!");
+    }
+
+    if(data.type==="pickupCollected"){
+      removePickup(data.pickupId);
     }
 
     if(data.type==="playerJoined"){
@@ -591,6 +655,9 @@ function animate(time){
     velocityY=0;
     onGround=true;
   }
+
+  // СБОР МОНЕТ
+  checkPickupCollection(time);
 
   // КАМЕРА
   const target=new THREE.Vector3(
