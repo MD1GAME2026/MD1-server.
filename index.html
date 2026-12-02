@@ -173,7 +173,9 @@ for(let i=0;i<35;i++){
 
 // ПОРТАЛЫ
 const portalColors=[0x22aaff,0xffbb22,0xaa44ff,0x22cc88,0xff4444];
-const portalNames=["ПАРКУР","МАГАЗИН","МИНИ-ИГРЫconst portalPositions = [
+const portalNames=["ПАРКУР","МАГАЗИН","МИНИ-ИГРЫ","НАБЛЮДЕНИЕ","БОИ"];
+
+const portalPositions = [
   [-14, 0],
   [14, 0],
   [0, -14],
@@ -202,10 +204,7 @@ portalNames.forEach((name,i)=>{
 
   ring.position.set(x,2.5,z);
   scene.add(ring);
-});;
-  scene.add(ring);
 });
-
 // ПЕРСОНАЖ
 function makeCharacter(color=0xffbb88){
   const group=new THREE.Group();
