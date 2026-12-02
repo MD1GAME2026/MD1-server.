@@ -18,7 +18,7 @@ const worlds = new Map();
 const wallets = new Map();
 const playerPets = new Map();
 const PET_CATALOG = { cat:{coins:2000,crystals:20}, dog:{coins:2000,crystals:20}, parrot:{coins:3000,crystals:50}, mouse:{coins:3000,crystals:30}, hamster:{coins:3000,crystals:30} };
-const MAX_PLAYERS = 100;
+const MAX_PLAYERS = 100;\nconst battleQueues = new Map();\nconst battleMatches = new Map();
 
 // Общие для каждого сервера монеты. Их расположение одинаково у всех игроков.
 function createPickups() {
@@ -249,6 +249,39 @@ wss.on("connection", (ws) => {
       send(ws, { type:"petEquipped", petId:petId || null, pets:owned });
     }
 
+    if(message.type==="battleJoin"&&ws.world&&ws.playerId){
+      const desired=Math.max(2,Math.min(10,Number(message.desired)||2));
+      const sid=String(message.serverId||"server-1");
+      let q=battleQueues.get(sid)||{players:new Map(),desired,mapVotes:new Map()};
+      if(q.players.size===0)q.desired=desired;
+      q.players.set(ws.playerId,{ws,map:String(message.map||"Лес"),weapon:String(message.weapon||"Меч"),armor:String(message.armor||"Деревянная")});
+      q.mapVotes.set(ws.playerId,String(message.map||"Лес"));
+      battleQueues.set(sid,q);
+      for(const p of q.players.values())send(p.ws,{type:"battleQueue",count:q.players.size,desired:q.desired});
+      if(q.players.size>=q.desired){
+        const votes={};for(const m of q.mapVotes.values())votes[m]=(votes[m]||0)+1;
+        const map=Object.keys(votes).sort((a,b)=>votes[b]-votes[a])[0]||"Лес";
+        const match={players:new Map(),map,started:Date.now()};
+        let n=0;for(const [id,p] of q.players){const spawn={x:(n%5)*3-6,z:150+Math.floor(n/5)*3};match.players.set(id,{...p,lives:50,spawn});send(p.ws,{type:"battleStart",map,spawn});n++;}
+        battleMatches.set(sid,match);battleQueues.delete(sid);
+      }
+    }
+    if(message.type==="battleLeave"&&ws.world&&ws.playerId){
+      const sid=String(message.serverId||"server-1");const q=battleQueues.get(sid);if(q){q.players.delete(ws.playerId);q.mapVotes.delete(ws.playerId);if(!q.players.size)battleQueues.delete(sid);}
+      const m=battleMatches.get(sid);if(m)m.players.delete(ws.playerId);
+    }
+    if(message.type==="battleAttack"&&ws.world&&ws.playerId){
+      const sid=String(message.serverId||"server-1"),m=battleMatches.get(sid),attacker=ws.world.get(ws.playerId),fighter=m?.players.get(ws.playerId);
+      if(!m||!attacker||!fighter||fighter.lives<=0)return;
+      let target=null,dist=3.2;
+      for(const [id,f] of m.players){if(id===ws.playerId||f.lives<=0)continue;const p=ws.world.get(id);if(!p)continue;const d=Math.hypot(attacker.x-p.x,attacker.z-p.z);if(d<dist){dist=d;target=f;}}
+      if(!target){send(ws,{type:"battleUpdate",lives:fighter.lives,message:"Рядом нет соперника"});return;}
+      const dmg= fighter.weapon==="Топор"?2:fighter.armor==="Железная"?3:1;
+      target.lives=Math.max(0,target.lives-dmg);
+      for(const f of m.players.values())send(f.ws,{type:"battleUpdate",lives:f.lives,message:"Игрок получил "+dmg+" урона"});
+      const alive=[...m.players.values()].filter(f=>f.lives>0);
+      if(alive.length<=1){for(const f of m.players.values())send(f.ws,{type:"battleResult",message:f.lives>0?"Победа! Награда: 1000 монет":"Бой завершён"});battleMatches.delete(sid);}
+    }
     if (message.type === "move" && ws.world && ws.playerId) {
       const player = ws.world.get(ws.playerId);
       if (!player) return;
