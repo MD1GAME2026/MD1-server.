@@ -23,7 +23,7 @@ canvas{display:block;touch-action:none}
 #roomPanel{display:none;position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);background:#20283af2;color:white;border:2px solid #b78cff;border-radius:16px;padding:16px;text-align:center}#roomPanel button{font-size:14px;margin:5px;background:#6850a0}#roomPanel p{font-size:13px;line-height:1.4}
 #shopPanel{display:none;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:82vh;overflow:auto;background:#20283af2;color:white;border:2px solid #ffd34e;border-radius:18px;padding:16px;box-shadow:0 12px 45px #0009}
 #shopPanel h2{margin:0 0 12px;text-align:center}#shopClose{float:right;background:#a33;padding:7px 12px}#shopTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#shopTabs button{font-size:12px;padding:9px 10px;background:#46536d}#shopTabs button.active{background:#d99b22;color:#171717}#shopContent{display:grid;gap:9px}.shopItem{background:#ffffff16;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}.shopItem small{display:block;color:#d5dbea;margin-top:4px}.shopItem button{font-size:13px;padding:10px;background:#258b55;white-space:nowrap}.shopNote{text-align:center;color:#e8dcae;font-size:12px;margin-top:10px}
-</style>
+#battlePanel{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:85vh;overflow:auto;background:#20283af5;color:white;border:2px solid #f45b5b;border-radius:18px;padding:16px;text-align:center}#battlePanel button{font-size:13px;margin:4px;padding:10px;background:#46536d}#battlePanel button.selected{background:#c43e3e}#battlePanel .battleRow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}#battlePanel h2{margin:2px 0 10px}#battlePanel p{font-size:13px}#battleClose{float:right;background:#a33!important}</style>
 </head>
 <body>
 <div id="hud">
@@ -41,10 +41,10 @@ WASD — движение<br>
 <span></span><button data-key="w">▲</button><span></span>
 <button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
 </div>
-<button id="jump">ПРЫЖОК</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
+<button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
 <div id="message">Добро пожаловать в МД1!</div>
 <div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Поесть</button><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
-<div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
+<div id="battlePanel"><button id="battleClose">✕</button><h2>⚔️ БОИ МД1</h2><p id="battleStatus">Выбери настройки боя</p><b>Количество игроков</b><div class="battleRow" id="battlePlayers"></div><b>Карта</b><div class="battleRow" id="battleMaps"></div><b>Оружие</b><div class="battleRow" id="battleWeapons"></div><b>Броня</b><div class="battleRow" id="battleArmor"></div><p>❤️ 50 жизней · 🛡️ Щит блокирует урон, пока поднят</p><button id="battleReady" style="background:#238b52">Готов к бою</button><button id="battleExit">Выйти</button></div><div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
 
 
 <script type="module">
@@ -439,6 +439,20 @@ function updateStatus(text){
 
 
 
+let battleOpen=false,battleNear=false,battleDesired=2,battleMap="Лес",battleWeapon="Меч",battleArmorChoice="Деревянная";
+let battleActive=false,battleLives=50,battleShield=false,battleReady=false;
+function setupBattleMenu(){
+ const make=(id,values,get,set)=>{const root=document.getElementById(id);root.innerHTML="";values.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=get()===v?"selected":"";b.onclick=()=>{set(v);setupBattleMenu();};root.appendChild(b);});};
+ make("battlePlayers",[2,3,4,5,6,7,8,9,10].map(String),()=>String(battleDesired),v=>battleDesired=Number(v));
+ make("battleMaps",["Лес","Пустыня","Лёд"],()=>battleMap,v=>battleMap=v);
+ make("battleWeapons",["Меч","Лук","Топор","Молот","Щит"],()=>battleWeapon,v=>battleWeapon=v);
+ make("battleArmor",["Деревянная","Каменная","Железная"],()=>battleArmorChoice,v=>battleArmorChoice=v);
+}
+function openBattle(){battleOpen=true;document.getElementById("battlePanel").style.display="block";setupBattleMenu();}
+function closeBattle(){battleOpen=false;document.getElementById("battlePanel").style.display="none";}
+document.getElementById("battleClose").onclick=closeBattle;
+document.getElementById("battleExit").onclick=()=>{if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"battleLeave",serverId:"server-1"}));battleActive=false;closeBattle();};
+document.getElementById("battleReady").onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения с сервером");return;}socket.send(JSON.stringify({type:"battleJoin",serverId:"server-1",desired:battleDesired,map:battleMap,weapon:battleWeapon,armor:battleArmorChoice}));document.getElementById("battleStatus").textContent="Ищем соперников…";};
 let inRoom=false;
 let roomSleep=100, roomFood=100, roomWater=100;
 let sleepStarted=0;
@@ -588,6 +602,10 @@ function connect(){
   socket.onmessage=(event)=>{
     const data=JSON.parse(event.data);
 
+    if(data.type==="battleQueue"){document.getElementById("battleStatus").textContent="В очереди: "+data.count+" из "+data.desired+" игроков";}
+    if(data.type==="battleStart"){battleActive=true;battleLives=50;player.position.set(data.spawn.x,0,data.spawn.z);document.getElementById("battleStatus").textContent="Бой начался! Карта: "+data.map+" · Жизни: 50";showMessage("⚔️ Бой начался!");}
+    if(data.type==="battleUpdate"){battleLives=data.lives;document.getElementById("battleStatus").textContent="❤️ Жизни: "+battleLives+" · "+(data.message||"Бой идёт");if(battleLives<=0){battleActive=false;showMessage("Ты выбыл из боя!");}}
+    if(data.type==="battleResult"){battleActive=false;document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);}
     if(data.type==="welcome"){
       if(data.wallet) updateWallet(data.wallet);
       ownedPets=data.pets||[];
@@ -702,6 +720,9 @@ document.querySelectorAll("[data-key]").forEach(button=>{
 // ПРЫЖОК
 document.getElementById("jump").addEventListener("pointerdown",jump);
 
+document.getElementById("battleAttack").onclick=()=>{if(battleActive&&socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"battleAttack",serverId:"server-1"}));};
+document.getElementById("battleBlock").onpointerdown=()=>{battleShield=true;};
+document.getElementById("battleBlock").onpointerup=()=>{battleShield=false;};
 function jump(){
   if(onGround){
     velocityY=0.22;
@@ -830,6 +851,10 @@ function animate(time){
   }
 
   if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;roomSleep=Math.min(100,roomSleep+(minutes>=30?100:minutes>=10?15:minutes>=5?5:0));updateRoomStats();if(roomSleep>=100){sleepStarted=0;document.getElementById("sleepInfo").textContent="Сон полностью восстановлен!";showMessage("😴 Ты отлично отдохнул!");}}
+
+  const nearBattle=!inRoom&&Math.hypot(player.position.x,player.position.z-24)<5.2;
+  if(nearBattle&&!battleNear&&!battleOpen&&!battleActive){openBattle();showMessage("Выбери настройки боя!");}
+  battleNear=nearBattle;
 
   // Открытие магазина при подходе к жёлтому порталу
   const nearShop=!inRoom&&Math.hypot(player.position.x-14,player.position.z)<5.2;
