@@ -23,13 +23,13 @@ canvas{display:block;touch-action:none}
 #roomPanel{display:none;position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);background:#20283af2;color:white;border:2px solid #b78cff;border-radius:16px;padding:16px;text-align:center}#roomPanel button{font-size:14px;margin:5px;background:#6850a0}#roomPanel p{font-size:13px;line-height:1.4}
 #shopPanel{display:none;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:82vh;overflow:auto;background:#20283af2;color:white;border:2px solid #ffd34e;border-radius:18px;padding:16px;box-shadow:0 12px 45px #0009}
 #shopPanel h2{margin:0 0 12px;text-align:center}#shopClose{float:right;background:#a33;padding:7px 12px}#shopTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#shopTabs button{font-size:12px;padding:9px 10px;background:#46536d}#shopTabs button.active{background:#d99b22;color:#171717}#shopContent{display:grid;gap:9px}.shopItem{background:#ffffff16;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}.shopItem small{display:block;color:#d5dbea;margin-top:4px}.shopItem button{font-size:13px;padding:10px;background:#258b55;white-space:nowrap}.shopNote{text-align:center;color:#e8dcae;font-size:12px;margin-top:10px}
-#battlePanel{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:85vh;overflow:auto;background:#20283af5;color:white;border:2px solid #f45b5b;border-radius:18px;padding:16px;text-align:center}#battlePanel button{font-size:13px;margin:4px;padding:10px;background:#46536d}#battlePanel button.selected{background:#c43e3e}#battlePanel .battleRow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}#battlePanel h2{margin:2px 0 10px}#battlePanel p{font-size:13px}#battleClose{float:right;background:#a33!important}</style>
+#battlePanel{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:85vh;overflow:auto;background:#20283af5;color:white;border:2px solid #f45b5b;border-radius:18px;padding:16px;text-align:center}#battlePanel button{font-size:13px;margin:4px;padding:10px;background:#46536d}#battlePanel button.selected{background:#c43e3e}#battlePanel .battleRow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}#battlePanel h2{margin:2px 0 10px}#battlePanel p{font-size:13px}#battleClose{float:right;background:#a33!important}#meters{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;width:min(42vw,230px);color:white;text-shadow:0 1px 3px #222;font-size:11px} .meter{height:9px;background:#2229;border-radius:8px;margin:3px 0 7px;overflow:hidden;border:1px solid #fff8}.meterFill{height:100%;width:100%;background:#49d879}#nightmarePanel{display:none;position:fixed;z-index:40;inset:0;background:#09051aee;color:white;align-items:center;justify-content:center;text-align:center;padding:22px}#nightmareCard{max-width:360px;background:#241b3d;border:2px solid #a77cff;border-radius:18px;padding:20px}#nightmarePanel button{margin:6px;background:#68459a;font-size:14px}</style>
 </head>
 <body>
 <div id="hud">
 <h2>🌍 МД1</h2>
 <div id="status">Подключение...</div>
-<div id="wallet"><span class="currency">🪙 <b id="coins">1000</b></span><span class="currency">💎 <b id="crystals">0</b></span></div>
+<div id="meters">🚶 Ходьба<div class="meter"><div id="walkFill" class="meterFill"></div></div>🦘 Прыжок<div class="meter"><div id="jumpFill" class="meterFill"></div></div></div><div id="wallet"><span class="currency">🪙 <b id="coins">1000</b></span><span class="currency">💎 <b id="crystals">0</b></span></div>
 </div>
 <div id="help">
 WASD — движение<br>
@@ -44,7 +44,7 @@ WASD — движение<br>
 <button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
 <div id="message">Добро пожаловать в МД1!</div>
 <div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Поесть</button><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
-<div id="battlePanel"><button id="battleClose">✕</button><h2>⚔️ БОИ МД1</h2><p id="battleStatus">Выбери настройки боя</p><b>Количество игроков</b><div class="battleRow" id="battlePlayers"></div><b>Карта</b><div class="battleRow" id="battleMaps"></div><b>Оружие</b><div class="battleRow" id="battleWeapons"></div><b>Броня</b><div class="battleRow" id="battleArmor"></div><p>❤️ 50 жизней · 🛡️ Щит блокирует урон, пока поднят</p><button id="battleReady" style="background:#238b52">Готов к бою</button><button id="battleExit">Выйти</button></div><div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
+<div id="nightmarePanel"><div id="nightmareCard"><h2>🌙 КОШМАР!</h2><p id="nightmareText">Тебе снится страшный сон. У тебя 3 жизни. Выбери действие!</p><b id="nightmareLives">❤️❤️❤️</b><div><button id="nightmareDodge">Увернуться</button><button id="nightmareHide">Спрятаться</button><button id="nightmareWake">Проснуться</button></div></div></div><div id="battlePanel"><button id="battleClose">✕</button><h2>⚔️ БОИ МД1</h2><p id="battleStatus">Выбери настройки боя</p><b>Количество игроков</b><div class="battleRow" id="battlePlayers"></div><b>Карта</b><div class="battleRow" id="battleMaps"></div><b>Оружие</b><div class="battleRow" id="battleWeapons"></div><b>Броня</b><div class="battleRow" id="battleArmor"></div><p>❤️ 50 жизней · 🛡️ Щит блокирует урон, пока поднят</p><button id="battleReady" style="background:#238b52">Готов к бою</button><button id="battleExit">Выйти</button></div><div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
 
 
 <script type="module">
@@ -455,7 +455,7 @@ document.getElementById("battleExit").onclick=()=>{if(socket&&socket.readyState=
 document.getElementById("battleReady").onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения с сервером");return;}socket.send(JSON.stringify({type:"battleJoin",serverId:"server-1",desired:battleDesired,map:battleMap,weapon:battleWeapon,armor:battleArmorChoice}));document.getElementById("battleStatus").textContent="Ищем соперников…";};
 let inRoom=false;
 let roomSleep=100, roomFood=100, roomWater=100;
-let sleepStarted=0;
+let sleepStarted=0;\nlet sleepSessions=0,nightmareLives=3,nightmareActive=false,nightmareResultFactor=1;
 const roomObjects=[];
 function roomBlock(x,y,z,w,h,d,color){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
@@ -473,93 +473,62 @@ function createRoom(){
  roomBlock(5,0.65,117,2.2,1.3,1.5,0x9b6b45);roomBlock(5,1.45,117,0.25,0.25,0.25,0xff5555);
 }
 createRoom();\n// Боевая арена за городом\nblock(0,-0.45,155,70,0.8,70,0x65745b);\nblock(0,0,120,18,0.3,16,0xd7c3a4);
+function startNightmare(){nightmareActive=true;nightmareLives=3;document.getElementById("nightmarePanel").style.display="flex";document.getElementById("nightmareLives").textContent="❤️❤️❤️";document.getElementById("nightmareText").textContent="Кошмар! Выбери действие, чтобы сохранить жизни.";}
+function nightmareAction(){if(!nightmareActive)return;nightmareLives--;document.getElementById("nightmareLives").textContent="❤️".repeat(nightmareLives);if(nightmareLives<=0){nightmareActive=false;document.getElementById("nightmarePanel").style.display="none";nightmareResultFactor=0;showMessage("Кошмар победил. Сон не восстановлен.");}else if(nightmareLives===1){nightmareResultFactor=1/3;document.getElementById("nightmareText").textContent="Осталась одна жизнь! Если выживешь, сон восстановится на треть.";}else if(nightmareLives===2){nightmareResultFactor=0.5;document.getElementById("nightmareText").textContent="Осталось две жизни. Если выживешь, сон восстановится наполовину.";}else{nightmareActive=false;document.getElementById("nightmarePanel").style.display="none";sleepStarted=Date.now();showMessage("Ты пережил кошмар! Отдых продолжается.");}}
+["nightmareDodge","nightmareHide"].forEach(id=>document.getElementById(id).onclick=nightmareAction);
+document.getElementById("nightmareWake").onclick=()=>{nightmareActive=false;nightmareResultFactor=0;document.getElementById("nightmarePanel").style.display="none";showMessage("Ты проснулся после кошмара.");};
 function updateRoomStats(){document.getElementById("roomStats").textContent="🍎 Сытость: "+Math.round(roomFood)+"% · 💧 Вода: "+Math.round(roomWater)+"% · 😴 Сон: "+Math.round(roomSleep)+"%";}
 function enterRoom(){if(inRoom)return;inRoom=true;closeShop();player.position.set(0,0,116);cameraYaw=0;cameraDistance=9;document.getElementById("roomPanel").style.display="block";showMessage("Ты дома! Отдохни перед новым приключением.");updateRoomStats();}
 function leaveRoom(){inRoom=false;document.getElementById("roomPanel").style.display="none";player.position.set(0,0,8);showMessage("Ты вернулся в город!");}
 document.getElementById("roomButton").addEventListener("click",()=>inRoom?leaveRoom():enterRoom());
 document.getElementById("leaveRoomButton").addEventListener("click",leaveRoom);
-document.getElementById("bedButton").addEventListener("click",()=>{if(!sleepStarted){sleepStarted=Date.now();document.getElementById("sleepInfo").textContent="Отдых: через 5 минут +5%, через 10 минут +15%, через 30 минут — полный сон.";showMessage("Приятного отдыха!");}else showMessage("Ты уже отдыхаешь.");});
+document.getElementById("bedButton").addEventListener("click",()=>{if(!sleepStarted){sleepSessions++;if(sleepSessions%10===0){startNightmare();return;}sleepStarted=Date.now();document.getElementById("sleepInfo").textContent="Отдых: через 5 минут +5%, через 10 минут +15%, через 30 минут — полный сон.";showMessage("Приятного отдыха!");}else showMessage("Ты уже отдыхаешь.");});
 document.getElementById("showerButton").addEventListener("click",()=>{roomWater=100;updateRoomStats();showMessage("🚿 Вода восстановлена!");});
 document.getElementById("foodButton").addEventListener("click",()=>{roomFood=100;updateRoomStats();showMessage("🍎 Сытость восстановлена!");});
 
 // МАГАЗИН — обмен валюты и разделы будущих покупок
 const shopSections=[
  {id:"coins",label:"🪙 Монеты"},{id:"crystals",label:"💎 Кристаллы"},
- {id:"pets",label:"🐾 Питомцы"},{id:"food",label:"🍎 Еда"},
+ {id:"pets",label:"🐾 Питомцы"},{id:"petSkins",label:"🎨 Скины питомцев"},{id:"food",label:"🍎 Еда"},
  {id:"furniture",label:"🛋️ Мебель"},{id:"battle",label:"⚔️ Оружие"}
 ];
 let activeShopSection="coins";
+let inventory={};
 let ownedPets=[];
 let equippedPet=null;
 let petAvatar=null;
 let shopOpen=false;
 let shopNear=false;
 function renderShop(){
- const tabs=document.getElementById("shopTabs");
- tabs.innerHTML="";
- shopSections.forEach(section=>{
-  const button=document.createElement("button");button.textContent=section.label;
-  if(section.id===activeShopSection)button.classList.add("active");
-  button.onclick=()=>{activeShopSection=section.id;renderShop();};tabs.appendChild(button);
- });
+ const tabs=document.getElementById("shopTabs");tabs.innerHTML="";
+ shopSections.forEach(section=>{const b=document.createElement("button");b.textContent=section.label;if(section.id===activeShopSection)b.classList.add("active");b.onclick=()=>{activeShopSection=section.id;renderShop();};tabs.appendChild(b);});
  const content=document.getElementById("shopContent");content.innerHTML="";
- const rows=activeShopSection==="coins"?[
-  ["500 монет","1 кристалл","1 crystal",500,1],
-  ["1 000 монет","5 кристаллов","5 crystals",1000,5],
-  ["5 000 монет","10 кристаллов","10 crystals",5000,10]
- ]:activeShopSection==="crystals"?[
-  ["1 кристалл","100 монет","100 coins",1,100],
-  ["5 кристаллов","2 500 монет","2500 coins",5,2500],
-  ["50 кристаллов","10 000 монет","10000 coins",50,10000]
- ]:[];
+ const add=(title,description,id,currency="coins",price=0,owned="")=>{
+  const row=document.createElement("div");row.className="shopItem";const info=document.createElement("div");info.innerHTML="<b>"+title+"</b><small>"+description+(owned?" · Есть: "+owned:"")+"</small>";
+  const b=document.createElement("button");b.textContent=(currency==="crystals"?"💎 ":"🪙 ")+price+" · Купить";
+  b.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения");return;}socket.send(JSON.stringify({type:"buyItem",itemId:id,currency}));};row.append(info,b);content.appendChild(row);
+ };
+ if(activeShopSection==="coins"||activeShopSection==="crystals"){
+  const rows=activeShopSection==="coins"?[["500 монет","1 кристалл",500,1],["1 000 монет","5 кристаллов",1000,5],["5 000 монет","10 кристаллов",5000,10]]:[["1 кристалл","100 монет",1,100],["5 кристаллов","2 500 монет",5,2500],["50 кристаллов","10 000 монет",50,10000]];
+  rows.forEach(([a,b,c,d])=>{const row=document.createElement("div");row.className="shopItem";row.innerHTML="<div><b>"+a+"</b><small>Обменять на "+b+"</small></div>";const btn=document.createElement("button");btn.textContent="Обменять";btn.onclick=()=>socket?.send(JSON.stringify({type:"exchange",serverId:"server-1",direction:activeShopSection==="coins"?"coinsToCrystals":"crystalsToCoins",cost:c,gain:d}));row.appendChild(btn);content.appendChild(row);});return;
+ }
  if(activeShopSection==="pets"){
-  const catalog=[
-   {id:"cat",name:"🐱 Кот",coins:2000,crystals:20},
-   {id:"dog",name:"🐶 Собака",coins:2000,crystals:20},
-   {id:"parrot",name:"🦜 Попугай",coins:3000,crystals:50},
-   {id:"mouse",name:"🐭 Мышка",coins:3000,crystals:30},
-   {id:"hamster",name:"🐹 Хомяк",coins:3000,crystals:30}
-  ];
-  const ownedTitle=document.createElement("div");
-  ownedTitle.className="shopItem";
-  ownedTitle.innerHTML="<b>Мои питомцы: "+(ownedPets.length?ownedPets.map(p=>catalog.find(c=>c.id===p.id)?.name||p.id).join(", "):"пока нет")+"</b>";
-  content.appendChild(ownedTitle);
-  catalog.forEach(pet=>{
-   const owned=ownedPets.some(p=>p.id===pet.id);
-   const item=document.createElement("div");item.className="shopItem";
-   const info=document.createElement("div");
-   info.innerHTML="<b>"+pet.name+"</b><small>"+pet.coins+" монет или "+pet.crystals+" кристаллов</small>";
-   const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="5px";
-   if(owned){
-    const equip=document.createElement("button");equip.textContent=equippedPet===pet.id?"Выбран":"Выбрать";
-    equip.onclick=()=>{equippedPet=pet.id;updatePetAvatar();if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"equipPet",petId:pet.id}));renderShop();};
-    actions.appendChild(equip);
-   }else{
-    [["coins",pet.coins,"🪙"],["crystals",pet.crystals,"💎"]].forEach(([currency,price,icon])=>{
-     const buy=document.createElement("button");buy.textContent=icon+" "+price;
-     buy.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения с сервером");return;}socket.send(JSON.stringify({type:"buyPet",petId:pet.id,currency}));};
-     actions.appendChild(buy);
-    });
-   }
-   item.append(info,actions);content.appendChild(item);
-  });
+  const pets=[["cat","🐱 Кот",2000,20],["dog","🐶 Собака",2000,20],["parrot","🦜 Попугай",3000,50],["mouse","🐭 Мышка",3000,30],["hamster","🐹 Хомяк",3000,30]];
+  pets.forEach(([id,n,c,g])=>{if(ownedPets.some(p=>p.id===id)){const row=document.createElement("div");row.className="shopItem";row.innerHTML="<b>"+n+" — уже твой</b>";content.appendChild(row);}else{add(n,"Питомец · "+c+" монет или "+g+" кристаллов",id,"coins",c);add(n,"Покупка за кристаллы",id,"crystals",g);}});return;
+ }
+ if(activeShopSection==="food"){
+  [["apple","🍎 Яблоко","+1% сытости",500,1],["watermelon","🍉 Арбуз","+5% сытости",1500,10],["melon","🍈 Дыня","+10% сытости",2500,15]].forEach(([id,n,d,c,g])=>{add(n,d,id,"coins",c,inventory[id]||0);add(n,d+" · кристаллы",id,"crystals",g,inventory[id]||0);});return;
+ }
+ if(activeShopSection==="furniture"){
+  [["lamp","💡 Лампа",500],["sofa","🛋️ Диван",500],["bed","🛏️ Кровать",500],["armchair","🪑 Кресло",750],["table","🪵 Стол",750],["computer","💻 Компьютер",1000]].forEach(([id,n,p])=>add(n,"7 вариантов оформления · цвета: синий, зелёный, красный, розовый, фиолетовый, золотой, белый",id,"coins",p,inventory[id]||0));return;
+ }
+ if(activeShopSection==="battle"){
+  [["swordWood","🗡️ Деревянный меч",300],["bowWood","🏹 Деревянный лук",400],["axeWood","🪓 Деревянный топор",350],["hammerWood","🔨 Деревянный молот",400],["shieldWood","🛡️ Деревянный щит",300],["swordStone","Каменный меч",700],["bowStone","Каменный лук",800],["axeStone","Каменный топор",750],["hammerStone","Каменный молот",800],["shieldStone","Каменный щит",700],["swordIron","Железный меч",1500],["bowIron","Железный лук",1700],["axeIron","Железный топор",1600],["hammerIron","Железный молот",1700],["shieldIron","Железный щит",1500]].forEach(([id,n,p])=>add(n,"Оружие и защита для арены",id,"coins",p,inventory[id]||0));
+  [["hugeJump","🦘 Огромный прыжок · 30 сек, ×3",1250],["flash","⚡ Вспышка · скорость ×3",1250],["healer","❤️ Лечение · +5 жизней",1400],["extraHearts","💖 Дополнительные сердца · +10 жизней",1500]].forEach(([id,n,p])=>add(n,"Зелье для боя · лимит 3 за матч",id,"coins",p,inventory[id]||0));
   return;
  }
- if(rows.length){
-  rows.forEach(([title,subtitle,label,cost,gain])=>{
-   const item=document.createElement("div");item.className="shopItem";
-   const info=document.createElement("div");info.innerHTML="<b>"+title+"</b><small>Обменять на "+subtitle+"</small>";
-   const button=document.createElement("button");button.textContent="Обменять";
-   button.onclick=()=>{
-    if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения с сервером");return;}
-    socket.send(JSON.stringify({type:"exchange",serverId:"server-1",direction:activeShopSection==="coins"?"coinsToCrystals":"crystalsToCoins",cost,gain}));
-   };
-   item.append(info,button);content.appendChild(item);
-  });
- }else{
-  const item=document.createElement("div");item.className="shopItem";
-  item.textContent=activeShopSection==="pets"?"Питомцы появятся в следующем обновлении магазина.":activeShopSection==="food"?"Еда появится в обновлении личной комнаты.":activeShopSection==="furniture"?"Мебель появится в обновлении личной комнаты.":"Оружие и зелья появятся в обновлении боёв.";
-  content.appendChild(item);
+ if(activeShopSection==="petSkins"){
+  [["petSkin1","Вариант 1",500,1],["petSkin2","Вариант 2",700,5],["petSkin3","Вариант 3",900,10],["petSkin4","Вариант 4",1000,15],["petSkin5","Вариант 5",5000,75]].forEach(([id,n,c,g])=>{add("🐾 "+n,c+" монет",id,"coins",c);add("🐾 "+n,g+" кристаллов",id,"crystals",g);});return;
  }
 }
 function openShop(){shopOpen=true;document.getElementById("shopPanel").style.display="block";renderShop();}
@@ -608,7 +577,7 @@ function connect(){
     if(data.type==="battleResult"){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);player.position.set(0,0,8);}
     if(data.type==="welcome"){
       if(data.wallet) updateWallet(data.wallet);
-      ownedPets=data.pets||[];
+      ownedPets=data.pets||[];inventory=data.inventory||{};
       if(ownedPets.length){equippedPet=ownedPets[0].id;updatePetAvatar();}
       data.pickups?.forEach(addPickup);
       online=(data.players?.length||0)+1;
@@ -626,7 +595,7 @@ function connect(){
       else{showMessage(data.message||"Недостаточно средств");}
     }
 
-    if(data.type==="petPurchaseResult"){
+    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();}\n    if(data.type==="petPurchaseResult"){
       if(data.wallet)updateWallet(data.wallet);
       if(data.pets)ownedPets=data.pets;
       if(data.ok){equippedPet=ownedPets[ownedPets.length-1]?.id||null;updatePetAvatar();}
@@ -796,7 +765,7 @@ renderer.domElement.addEventListener("wheel",e=>{
 function animate(time){
   requestAnimationFrame(animate);
 
-  const speed=0.16;
+  const speed=0.16;\n  const moving=!!(keys.w||keys.a||keys.s||keys.d);\n  document.getElementById("walkFill").style.width=(moving?65:100)+"%";\n  document.getElementById("jumpFill").style.width=(onGround?100:Math.max(0,100-player.position.y*35))+"%";
   let dx=0;
   let dz=0;
 
@@ -850,7 +819,7 @@ function animate(time){
     petAvatar.rotation.y=player.rotation.y;
   }
 
-  if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;roomSleep=Math.min(100,roomSleep+(minutes>=30?100:minutes>=10?15:minutes>=5?5:0));updateRoomStats();if(roomSleep>=100){sleepStarted=0;document.getElementById("sleepInfo").textContent="Сон полностью восстановлен!";showMessage("😴 Ты отлично отдохнул!");}}
+  if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;const gain=minutes>=30?100:minutes>=10?15:minutes>=5?5:0;roomSleep=Math.min(100,roomSleep+(gain?gain*nightmareResultFactor:0));if(gain){sleepStarted=0;nightmareResultFactor=1;}updateRoomStats();if(roomSleep>=100){sleepStarted=0;document.getElementById("sleepInfo").textContent="Сон полностью восстановлен!";showMessage("😴 Ты отлично отдохнул!");}}
 
   const nearBattle=!inRoom&&Math.hypot(player.position.x,player.position.z-24)<5.2;
   if(nearBattle&&!battleNear&&!battleOpen&&!battleActive){openBattle();showMessage("Выбери настройки боя!");}
