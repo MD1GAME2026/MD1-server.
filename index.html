@@ -413,7 +413,7 @@ function makeCharacter(color=0x3478d4){
 }
 
 // ИГРОК
-let player=buildLookAvatar(playerLook);
+let player=makeCharacter();
 player.position.set(0,0,8);
 
 // ДРУГИЕ ИГРОКИ
@@ -648,6 +648,7 @@ function renderCreator(){
  document.getElementById("creatorPreview").textContent=creatorLook.gender==="Девочка"?"👧":"👦";
 }
 function openCreator(){creatorLook={...playerLook};renderCreator();document.getElementById("creatorPanel").style.display="block";}
+applyPlayerLook(playerLook);
 document.getElementById("creatorDone").onclick=()=>{playerLook={...creatorLook};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);document.getElementById("creatorPanel").style.display="none";refreshProfile();showMessage("Твой персонаж готов!");};
 
 // ПРОФИЛЬ И СКИНЫ ИГРОКА
