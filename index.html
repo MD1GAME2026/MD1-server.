@@ -455,13 +455,13 @@ function renderShop(){
  });
  const content=document.getElementById("shopContent");content.innerHTML="";
  const rows=activeShopSection==="coins"?[
-  ["100 монет","1 кристалл","1 crystal",1,100],
-  ["2 500 монет","5 кристаллов","5 crystals",5,2500],
-  ["10 000 монет","50 кристаллов","50 crystals",50,10000]
+  ["500 монет","1 кристалл","1 crystal",500,1],
+  ["1 000 монет","5 кристаллов","5 crystals",1000,5],
+  ["5 000 монет","10 кристаллов","10 crystals",5000,10]
  ]:activeShopSection==="crystals"?[
-  ["1 кристалл","500 монет","500 coins",500,1],
-  ["5 кристаллов","1 000 монет","1000 coins",1000,5],
-  ["10 кристаллов","5 000 монет","5000 coins",5000,10]
+  ["1 кристалл","100 монет","100 coins",1,100],
+  ["5 кристаллов","2 500 монет","2500 coins",5,2500],
+  ["50 кристаллов","10 000 монет","10000 coins",50,10000]
  ]:[];
  if(rows.length){
   rows.forEach(([title,subtitle,label,cost,gain])=>{
@@ -470,7 +470,7 @@ function renderShop(){
    const button=document.createElement("button");button.textContent="Обменять";
    button.onclick=()=>{
     if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения с сервером");return;}
-    socket.send(JSON.stringify({type:"exchange",serverId:"server-1",direction:activeShopSection==="coins"?"crystalsToCoins":"coinsToCrystals",cost,gain}));
+    socket.send(JSON.stringify({type:"exchange",serverId:"server-1",direction:activeShopSection==="coins"?"coinsToCrystals":"crystalsToCoins",cost,gain}));
    };
    item.append(info,button);content.appendChild(item);
   });
