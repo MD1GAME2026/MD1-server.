@@ -302,6 +302,17 @@ wss.on("connection", (ws) => {
       const alive=[...m.players.values()].filter(f=>f.lives>0);
       if(alive.length<=1){for(const f of m.players.values())send(f.ws,{type:"battleResult",message:f.lives>0?"Победа! Награда: 1000 монет":"Бой завершён"});battleMatches.delete(sid);}
     }
+    if(message.type==="useFood"&&ws.world&&ws.playerId){
+      const foodId=String(message.foodId||"");
+      const food=ITEM_CATALOG[foodId];
+      const wallet=inventories.get(ws.playerId)||{};
+      if(!food||food.kind!=="food"){send(ws,{type:"foodUseResult",ok:false,message:"Это нельзя съесть",inventory:wallet});return;}
+      if((wallet[foodId]||0)<1){send(ws,{type:"foodUseResult",ok:false,message:"У тебя нет этой еды",inventory:wallet});return;}
+      wallet[foodId]-=1;
+      inventories.set(ws.playerId,wallet);
+      send(ws,{type:"foodUseResult",ok:true,gain:food.effect,inventory:wallet,message:"Съедено! Сытость восстановлена на "+food.effect+"%."});
+    }
+
     if(message.type==="buyItem"&&ws.world&&ws.playerId){
       const id=String(message.itemId||""),currency=message.currency==="crystals"?"crystals":"coins",item=ITEM_CATALOG[id],wallet=wallets.get(ws.playerId);
       if(!item||!wallet){send(ws,{type:"itemPurchaseResult",ok:false,message:"Товар не найден"});return;}
