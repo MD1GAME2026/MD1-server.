@@ -759,7 +759,8 @@ function connect(){
       else{showMessage(data.message||"Недостаточно средств");}
     }
 
-    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}\n    if(data.type==="foodUseResult"){if(data.inventory)inventory=data.inventory;if(data.ok){roomFood=Math.min(100,roomFood+Number(data.gain||0));updateRoomStats();showMessage(data.message||"Ты поел!");}else showMessage(data.message||"Не удалось использовать еду");if(inRoom)renderFoodControls();}
+    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}
+    if(data.type==="foodUseResult"){if(data.inventory)inventory=data.inventory;if(data.ok){roomFood=Math.min(100,roomFood+Number(data.gain||0));updateRoomStats();showMessage(data.message||"Ты поел!");}else showMessage(data.message||"Не удалось использовать еду");if(inRoom)renderFoodControls();}
     if(data.type==="petPurchaseResult"){
       if(data.wallet)updateWallet(data.wallet);
       if(data.pets)ownedPets=data.pets;refreshProfile();
@@ -859,7 +860,8 @@ document.getElementById("battleBlock").onpointerdown=()=>{battleShield=true;};
 document.getElementById("battleBlock").onpointerup=()=>{battleShield=false;};
 function jump(){
   if(onGround){
-    if(roomFood<=0){showMessage("Слишком голоден, чтобы прыгать. Поешь!");return;}\n    velocityY=0.22*(roomFood<25?0.55:roomFood<50?0.8:1);
+    if(roomFood<=0){showMessage("Слишком голоден, чтобы прыгать. Поешь!");return;}
+    velocityY=0.22*(roomFood<25?0.55:roomFood<50?0.8:1);
     onGround=false;
   }
 }
@@ -934,7 +936,8 @@ if(!localStorage.getItem("md1_player_look"))openCreator();
   const moving=!!(keys.w||keys.a||keys.s||keys.d);
   const delta=Math.min(0.05,(time-(animate.lastTime||time))/1000);animate.lastTime=time;
   if(moving)walkCharge=Math.min(1,walkCharge+delta/2.5);else walkCharge=Math.max(0,walkCharge-delta/1.1);
-  const hungerSpeedFactor=roomFood<25?0.65:roomFood<50?0.8:1;\n  const speed=(0.055+walkCharge*0.145)*hungerSpeedFactor;
+  const hungerSpeedFactor=roomFood<25?0.65:roomFood<50?0.8:1;
+  const speed=(0.055+walkCharge*0.145)*hungerSpeedFactor;
   document.getElementById("walkFill").style.width=Math.round(walkCharge*100)+"%";
   document.getElementById("jumpFill").style.width=(onGround?100:Math.max(0,100-player.position.y*35))+"%";
   let dx=0;
