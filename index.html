@@ -49,7 +49,7 @@ WASD — движение<br>
 </div>
 <button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="profileButton">👤 Профиль</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
 <div id="message">Добро пожаловать в МД1!</div>
-<div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><h3 style="margin:12px 0 5px">🛋️ Моя мебель</h3><div id="roomFurnitureControls" style="display:grid;gap:6px;text-align:left"></div><p style="font-size:12px">Купленная мебель появится здесь. Выбери предмет, цвет и место в комнате.</p><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Поесть</button><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
+<div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><h3 style="margin:12px 0 5px">🛋️ Моя мебель</h3><div id="roomFurnitureControls" style="display:grid;gap:6px;text-align:left"></div><p style="font-size:12px">Купленная мебель появится здесь. Выбери предмет, цвет и место в комнате.</p><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Выбрать еду</button><div id="foodInventoryControls" style="display:grid;gap:6px;margin:8px 0;text-align:left"></div><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
 
 <div id="profilePanel"><button id="profileClose">✕</button><h2>👤 Профиль игрока</h2><div id="profileBalance"><span>🪙 <b id="profileCoins">1000</b></span><span>💎 <b id="profileCrystals">0</b></span></div><h3>📦 Свойства игрока</h3><div id="profileProperties">Загрузка данных…</div><h3>🎨 Смена скина</h3><div id="skinChoices"></div><h3>💾 Сохранённые скины (до 3)</h3><div id="savedSkins"></div><p style="font-size:12px;color:#d5dbea">Выбери цвет одежды, затем сохрани образ под своим названием.</p></div>
 
@@ -545,7 +545,13 @@ document.getElementById("roomButton").addEventListener("click",()=>inRoom?leaveR
 document.getElementById("leaveRoomButton").addEventListener("click",leaveRoom);
 document.getElementById("bedButton").addEventListener("click",()=>{if(!sleepStarted){sleepSessions++;if(sleepSessions%10===0){startNightmare();return;}sleepStarted=Date.now();document.getElementById("sleepInfo").textContent="Отдых: через 5 минут +5%, через 10 минут +15%, через 30 минут — полный сон.";showMessage("Приятного отдыха!");}else showMessage("Ты уже отдыхаешь.");});
 document.getElementById("showerButton").addEventListener("click",()=>{roomWater=100;updateRoomStats();showMessage("🚿 Вода восстановлена!");});
-document.getElementById("foodButton").addEventListener("click",()=>{roomFood=100;updateRoomStats();showMessage("🍎 Сытость восстановлена!");});
+document.getElementById("foodButton").addEventListener("click",()=>{renderFoodControls();showMessage("Выбери купленную еду, чтобы поесть.");});
+function renderFoodControls(){
+ const host=document.getElementById("foodInventoryControls");if(!host)return;host.innerHTML="";
+ const foods=[{id:"apple",name:"🍎 Яблоко",effect:1},{id:"watermelon",name:"🍉 Арбуз",effect:5},{id:"melon",name:"🍈 Дыня",effect:10}];
+ foods.forEach(food=>{const count=Number(inventory[food.id]||0),row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff16;padding:7px;border-radius:8px";
+ const label=document.createElement("span");label.textContent=food.name+" · ×"+count+" · +"+food.effect+"%";const btn=document.createElement("button");btn.textContent="Съесть";btn.disabled=count<1||roomFood>=100;btn.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения");return;}socket.send(JSON.stringify({type:"useFood",foodId:food.id}));};row.append(label,btn);host.appendChild(row);});
+}
 
 // МАГАЗИН — обмен валюты и разделы будущих покупок
 const shopSections=[
@@ -753,7 +759,7 @@ function connect(){
       else{showMessage(data.message||"Недостаточно средств");}
     }
 
-    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}
+    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}\n    if(data.type==="foodUseResult"){if(data.inventory)inventory=data.inventory;if(data.ok){roomFood=Math.min(100,roomFood+Number(data.gain||0));updateRoomStats();showMessage(data.message||"Ты поел!");}else showMessage(data.message||"Не удалось использовать еду");if(inRoom)renderFoodControls();}
     if(data.type==="petPurchaseResult"){
       if(data.wallet)updateWallet(data.wallet);
       if(data.pets)ownedPets=data.pets;refreshProfile();
@@ -853,7 +859,7 @@ document.getElementById("battleBlock").onpointerdown=()=>{battleShield=true;};
 document.getElementById("battleBlock").onpointerup=()=>{battleShield=false;};
 function jump(){
   if(onGround){
-    velocityY=0.22;
+    if(roomFood<=0){showMessage("Слишком голоден, чтобы прыгать. Поешь!");return;}\n    velocityY=0.22*(roomFood<25?0.55:roomFood<50?0.8:1);
     onGround=false;
   }
 }
@@ -928,7 +934,7 @@ if(!localStorage.getItem("md1_player_look"))openCreator();
   const moving=!!(keys.w||keys.a||keys.s||keys.d);
   const delta=Math.min(0.05,(time-(animate.lastTime||time))/1000);animate.lastTime=time;
   if(moving)walkCharge=Math.min(1,walkCharge+delta/2.5);else walkCharge=Math.max(0,walkCharge-delta/1.1);
-  const speed=0.055+walkCharge*0.145;
+  const hungerSpeedFactor=roomFood<25?0.65:roomFood<50?0.8:1;\n  const speed=(0.055+walkCharge*0.145)*hungerSpeedFactor;
   document.getElementById("walkFill").style.width=Math.round(walkCharge*100)+"%";
   document.getElementById("jumpFill").style.width=(onGround?100:Math.max(0,100-player.position.y*35))+"%";
   let dx=0;
