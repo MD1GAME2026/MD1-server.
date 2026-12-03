@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;background:#222b;color:white;padding:14px;fon
 #message{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#222b;color:white;padding:9px 14px;border-radius:10px;font-size:13px;z-index:5;white-space:nowrap}
 canvas{display:block;touch-action:none}
 
-#roomPanel{display:none;position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);background:#20283af2;color:white;border:2px solid #b78cff;border-radius:16px;padding:16px;text-align:center}#roomPanel button{font-size:14px;margin:5px;background:#6850a0}#roomPanel p{font-size:13px;line-height:1.4}
+#roomPanel{display:none;position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);max-height:82vh;overflow:auto;background:#20283af2;color:white;border:2px solid #b78cff;border-radius:16px;padding:16px;text-align:center}#roomPanel button{font-size:14px;margin:5px;background:#6850a0}#roomPanel p{font-size:13px;line-height:1.4}#roomPanel #roomClose{position:sticky;top:0;float:right;margin:-5px -5px 4px 8px;background:#a33;padding:7px 12px;font-size:17px;z-index:2}
 #shopPanel{display:none;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:82vh;overflow:auto;background:#20283af2;color:white;border:2px solid #ffd34e;border-radius:18px;padding:16px;box-shadow:0 12px 45px #0009}
 #shopPanel h2{margin:0 0 12px;text-align:center}#shopClose{float:right;background:#a33;padding:7px 12px}#shopTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#shopTabs button{font-size:12px;padding:9px 10px;background:#46536d}#shopTabs button.active{background:#d99b22;color:#171717}#shopContent{display:grid;gap:9px}.shopItem{background:#ffffff16;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}.shopItem small{display:block;color:#d5dbea;margin-top:4px}.shopItem button{font-size:13px;padding:10px;background:#258b55;white-space:nowrap}.shopNote{text-align:center;color:#e8dcae;font-size:12px;margin-top:10px}
 #battlePanel{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:85vh;overflow:auto;background:#20283af5;color:white;border:2px solid #f45b5b;border-radius:18px;padding:16px;text-align:center}#battlePanel button{font-size:13px;margin:4px;padding:10px;background:#46536d}#battlePanel button.selected{background:#c43e3e}#battlePanel .battleRow{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}#battlePanel h2{margin:2px 0 10px}#battlePanel p{font-size:13px}#battleClose{float:right;background:#a33!important}#meters{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;width:min(42vw,230px);color:white;text-shadow:0 1px 3px #222;font-size:11px} .meter{height:9px;background:#2229;border-radius:8px;margin:3px 0 7px;overflow:hidden;border:1px solid #fff8}.meterFill{height:100%;width:100%;background:#49d879}#nightmarePanel{display:none;position:fixed;z-index:40;inset:0;background:#09051aee;color:white;align-items:center;justify-content:center;text-align:center;padding:22px}#nightmareCard{max-width:360px;background:#241b3d;border:2px solid #a77cff;border-radius:18px;padding:20px}#nightmarePanel button{margin:6px;background:#68459a;font-size:14px}
@@ -49,7 +49,7 @@ WASD — движение<br>
 </div>
 <button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="profileButton">👤 Профиль</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
 <div id="message">Добро пожаловать в МД1!</div>
-<div id="roomPanel"><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><h3 style="margin:12px 0 5px">🛋️ Моя мебель</h3><div id="roomFurnitureControls" style="display:grid;gap:6px;text-align:left"></div><p style="font-size:12px">Купленная мебель появится здесь. Выбери предмет, цвет и место в комнате.</p><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Выбрать еду</button><div id="foodInventoryControls" style="display:grid;gap:6px;margin:8px 0;text-align:left"></div><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
+<div id="roomPanel"><button id="roomClose" aria-label="Закрыть меню">✕</button><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><h3 style="margin:12px 0 5px">🛋️ Моя мебель</h3><div id="roomFurnitureControls" style="display:grid;gap:6px;text-align:left"></div><p style="font-size:12px">Купленная мебель появится здесь. Выбери предмет, цвет и место в комнате.</p><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Выбрать еду</button><div id="foodInventoryControls" style="display:grid;gap:6px;margin:8px 0;text-align:left"></div><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
 
 <div id="profilePanel"><button id="profileClose">✕</button><h2>👤 Профиль игрока</h2><div id="profileBalance"><span>🪙 <b id="profileCoins">1000</b></span><span>💎 <b id="profileCrystals">0</b></span></div><h3>📦 Свойства игрока</h3><div id="profileProperties">Загрузка данных…</div><h3>🎨 Смена скина</h3><div id="skinChoices"></div><h3>💾 Сохранённые скины (до 3)</h3><div id="savedSkins"></div><p style="font-size:12px;color:#d5dbea">Выбери цвет одежды, затем сохрани образ под своим названием.</p></div>
 
@@ -493,11 +493,11 @@ block(0,-0.45,155,70,0.8,70,0x65745b);
 block(0,0,120,18,0.3,16,0xd7c3a4);
 
 const roomFurnitureTypes=[
- {id:"bed",name:"🛏️ Кровать",positions:[[-5,0.65,123],[0,0.65,123],[5,0.65,123]]},
- {id:"sofa",name:"🛋️ Диван",positions:[[-5,0.55,125],[0,0.55,125],[5,0.55,125]]},
- {id:"armchair",name:"🪑 Кресло",positions:[[-6,0.55,117],[0,0.55,117],[6,0.55,117]]},
+ {id:"bed",name:"🛏️ Кровать",positions:[[-5,0.65,114],[0,0.65,114],[5,0.65,114]]},
+ {id:"sofa",name:"🛋️ Диван",positions:[[-5,0.55,113],[0,0.55,113],[5,0.55,113]]},
+ {id:"armchair",name:"🪑 Кресло",positions:[[-6,0.55,118],[0,0.55,118],[6,0.55,118]]},
  {id:"table",name:"🪵 Стол",positions:[[-5,0.55,117],[0,0.55,117],[5,0.55,117]]},
- {id:"computer",name:"💻 Компьютер",positions:[[-5,0.55,117],[0,0.55,117],[5,0.55,117]]},
+ {id:"computer",name:"💻 Компьютер",positions:[[-5,0.55,115],[0,0.55,115],[5,0.55,115]]},
  {id:"lamp",name:"💡 Лампа",positions:[[-7,0.55,119],[0,0.55,119],[7,0.55,119]]}
 ];
 const roomFurnitureColors=[{name:"Синий",hex:0x3979d6},{name:"Зелёный",hex:0x35a866},{name:"Красный",hex:0xd94b4b},{name:"Розовый",hex:0xe88bb8},{name:"Фиолетовый",hex:0x8d5acb},{name:"Золотой",hex:0xd7aa35},{name:"Белый",hex:0xf0eee8}];
@@ -512,7 +512,7 @@ function makeRoomFurniture(id,colorHex,index){
  if(id==="table"){box(2.2,.18,1.4,0,1,0);[-.9,.9].forEach(x=>[-.5,.5].forEach(z=>box(.14,1,.14,x,.5,z,dark)));}
  if(id==="computer"){box(1.6,.15,.9,0,1,0,dark);box(.12,.85,.12,0,1.45,0,dark);box(1.3,.8,.12,0,1.85,0,new THREE.MeshStandardMaterial({color:0x263b55,emissive:0x152b48}));}
  if(id==="lamp"){box(.18,1.5,.18,0,.75,0,dark);const shade=new THREE.Mesh(new THREE.ConeGeometry(.55,.65,16),mat);shade.position.y=1.85;group.add(shade);}
- const p=roomFurnitureTypes.find(x=>x.id===id).positions[index%3];group.position.set(p[0],0,p[2]);scene.add(group);return group;
+ const p=roomFurnitureTypes.find(x=>x.id===id).positions[index%3];group.position.set(p[0],0,p[2]);group.userData.furnitureId=id;scene.add(group);return group;
 }
 function renderRoomFurniture(){
  const host=document.getElementById("roomFurnitureControls");if(!host)return;host.innerHTML="";
@@ -543,6 +543,7 @@ function enterRoom(){if(inRoom)return;inRoom=true;closeShop();player.position.se
 function leaveRoom(){inRoom=false;document.getElementById("roomPanel").style.display="none";player.position.set(0,0,8);showMessage("Ты вернулся в город!");}
 document.getElementById("roomButton").addEventListener("click",()=>inRoom?leaveRoom():enterRoom());
 document.getElementById("leaveRoomButton").addEventListener("click",leaveRoom);
+document.getElementById("roomClose").addEventListener("click",()=>{document.getElementById("roomPanel").style.display="none";showMessage("Меню комнаты закрыто. Можешь свободно гулять по комнате!");});
 document.getElementById("bedButton").addEventListener("click",()=>{if(!sleepStarted){sleepSessions++;if(sleepSessions%10===0){startNightmare();return;}sleepStarted=Date.now();document.getElementById("sleepInfo").textContent="Отдых: через 5 минут +5%, через 10 минут +15%, через 30 минут — полный сон.";showMessage("Приятного отдыха!");}else showMessage("Ты уже отдыхаешь.");});
 document.getElementById("showerButton").addEventListener("click",()=>{roomWater=100;updateRoomStats();showMessage("🚿 Вода восстановлена!");});
 document.getElementById("foodButton").addEventListener("click",()=>{renderFoodControls();showMessage("Выбери купленную еду, чтобы поесть.");});
