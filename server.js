@@ -320,6 +320,20 @@ wss.on("connection", (ws) => {
       if(price==null){send(ws,{type:"itemPurchaseResult",ok:false,message:"Этот товар нельзя купить за выбранную валюту"});return;}
       const inv=inventories.get(ws.playerId)||{};
       if(wallet[currency]<price){send(ws,{type:"itemPurchaseResult",ok:false,message:"Недостаточно средств",wallet,inventory:inv});return;}
+      if(item.kind==="petSkin"){
+        const petId=String(message.petId||"");
+        const owned=playerPets.get(ws.playerId)||[];
+        const pet=owned.find(p=>p.id===petId);
+        if(!pet){send(ws,{type:"itemPurchaseResult",ok:false,message:"Сначала выбери своего питомца!",wallet,inventory:inv,pets:owned});return;}
+        const skinNumber=Number(id.replace("petSkin",""));
+        if(!Number.isInteger(skinNumber)||skinNumber<1||skinNumber>5){send(ws,{type:"itemPurchaseResult",ok:false,message:"Неизвестный скин питомца",wallet,inventory:inv,pets:owned});return;}
+        wallet[currency]-=price;
+        pet.skin=skinNumber;
+        wallets.set(ws.playerId,wallet);
+        playerPets.set(ws.playerId,owned);
+        send(ws,{type:"itemPurchaseResult",ok:true,message:"Скин применён к питомцу!",wallet,inventory:inv,pets:owned,petSkinApplied:{petId,skin:skinNumber}});
+        return;
+      }
       wallet[currency]-=price;inv[id]=(inv[id]||0)+1;wallets.set(ws.playerId,wallet);inventories.set(ws.playerId,inv);
       send(ws,{type:"itemPurchaseResult",ok:true,message:"Покупка успешна!",wallet,inventory:inv});
     }
