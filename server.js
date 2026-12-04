@@ -152,6 +152,14 @@ wss.on("connection", (ws) => {
 
       if (!wallets.has(playerId)) wallets.set(playerId, { coins: 1000, crystals: 0 });
       const wallet = wallets.get(playerId);
+      if (!playerPets.has(playerId) && Array.isArray(message.pets)) {
+        const allowedPets = new Set(Object.keys(PET_CATALOG));
+        const restoredPets = message.pets
+          .filter(p => p && allowedPets.has(String(p.id)))
+          .map(p => ({ id:String(p.id), skin:Math.max(1,Math.min(5,Number(p.skin)||1)) }))
+          .filter((p,i,arr) => arr.findIndex(x => x.id===p.id)===i);
+        if (restoredPets.length) playerPets.set(playerId, restoredPets);
+      }
       const pets = playerPets.get(playerId) || [];
       const inventory = inventories.get(playerId) || {};
       const worldState = getWorldState(serverId);
