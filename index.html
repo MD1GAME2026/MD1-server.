@@ -732,7 +732,8 @@ function connect(){
     socket.send(JSON.stringify({
       type:"join",
       serverId:"server-1",
-      playerId
+      playerId,
+      pets:JSON.parse(localStorage.getItem("md1_owned_pets")||"[]")
     }));
     updateStatus("🟢 Сервер подключён");
   };
@@ -746,7 +747,7 @@ function connect(){
     if(data.type==="battleResult"){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);player.position.set(0,0,8);}
     if(data.type==="welcome"){
       if(data.wallet) updateWallet(data.wallet);
-      ownedPets=data.pets||[];inventory=data.inventory||{};refreshProfile();
+      ownedPets=data.pets||[];localStorage.setItem("md1_owned_pets",JSON.stringify(ownedPets));inventory=data.inventory||{};refreshProfile();
       if(ownedPets.length){equippedPet=ownedPets[0].id;updatePetAvatar();}
       data.pickups?.forEach(addPickup);
       online=(data.players?.length||0)+1;
@@ -764,12 +765,13 @@ function connect(){
       else{showMessage(data.message||"Недостаточно средств");}
     }
 
-    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;if(data.pets){ownedPets=data.pets;refreshProfile();updatePetAvatar();}showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}
+    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;if(data.pets){ownedPets=data.pets;localStorage.setItem("md1_owned_pets",JSON.stringify(ownedPets));refreshProfile();updatePetAvatar();}showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}
     if(data.type==="foodUseResult"){if(data.inventory)inventory=data.inventory;if(data.ok){roomFood=Math.min(100,roomFood+Number(data.gain||0));updateRoomStats();showMessage(data.message||"Ты поел!");}else showMessage(data.message||"Не удалось использовать еду");if(inRoom)renderFoodControls();}
     if(data.type==="petPurchaseResult"){
       if(data.wallet)updateWallet(data.wallet);
-      if(data.pets)ownedPets=data.pets;refreshProfile();
-      if(data.ok){equippedPet=ownedPets[ownedPets.length-1]?.id||null;updatePetAvatar();}
+      if(data.pets)ownedPets=data.pets;
+      if(data.ok){localStorage.setItem("md1_owned_pets",JSON.stringify(ownedPets));equippedPet=ownedPets[ownedPets.length-1]?.id||null;updatePetAvatar();}
+      refreshProfile();
       showMessage(data.message||"Покупка питомца");
       if(shopOpen)renderShop();
     }
