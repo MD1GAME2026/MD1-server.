@@ -574,7 +574,7 @@ function renderShop(){
  const add=(title,description,id,currency="coins",price=0,owned="")=>{
   const row=document.createElement("div");row.className="shopItem";const info=document.createElement("div");info.innerHTML="<b>"+title+"</b><small>"+description+(owned?" · Есть: "+owned:"")+"</small>";
   const b=document.createElement("button");b.textContent=(currency==="crystals"?"💎 ":"🪙 ")+price+" · Купить";
-  b.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения");return;}socket.send(JSON.stringify({type:"buyItem",itemId:id,currency}));};row.append(info,b);content.appendChild(row);
+  b.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения");return;}socket.send(JSON.stringify({type:"buyItem",itemId:id,currency,petId:equippedPet}));};row.append(info,b);content.appendChild(row);
  };
  if(activeShopSection==="coins"||activeShopSection==="crystals"){
   const rows=activeShopSection==="coins"?[["500 монет","1 кристалл",500,1],["1 000 монет","5 кристаллов",1000,5],["5 000 монет","10 кристаллов",5000,10]]:[["1 кристалл","100 монет",1,100],["5 кристаллов","2 500 монет",5,2500],["50 кристаллов","10 000 монет",50,10000]];
@@ -609,8 +609,12 @@ function updatePetAvatar(){
  if(petAvatar){scene.remove(petAvatar);petAvatar=null;}
  if(!equippedPet)return;
  const colors={cat:0xf0a34a,dog:0x9b6b43,parrot:0x28bd69,mouse:0x9aa0a6,hamster:0xd9b477};
+ const skinColors=[0xf0a34a,0x8e63c7,0x45b9d1,0xf078a8,0xf4d35e];
+ const activePet=ownedPets.find(p=>p.id===equippedPet);
+ const skinNumber=Math.max(1,Math.min(5,Number(activePet?.skin)||1));
+ const baseColor=skinNumber===1?(colors[equippedPet]||0xcccccc):skinColors[skinNumber-1];
  const group=new THREE.Group();
- const mat=new THREE.MeshStandardMaterial({color:colors[equippedPet]||0xcccccc,roughness:0.82});
+ const mat=new THREE.MeshStandardMaterial({color:baseColor,roughness:0.82});
  const dark=new THREE.MeshStandardMaterial({color:0x3b3028,roughness:0.9});
  const pink=new THREE.MeshStandardMaterial({color:0xf39ab8,roughness:0.8});
  const white=new THREE.MeshStandardMaterial({color:0xf5f2e8,roughness:0.8});
@@ -760,7 +764,7 @@ function connect(){
       else{showMessage(data.message||"Недостаточно средств");}
     }
 
-    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}
+    if(data.type==="itemPurchaseResult"){if(data.wallet)updateWallet(data.wallet);if(data.inventory)inventory=data.inventory;if(data.pets){ownedPets=data.pets;refreshProfile();updatePetAvatar();}showMessage(data.message);if(shopOpen)renderShop();if(inRoom)renderRoomFurniture();}
     if(data.type==="foodUseResult"){if(data.inventory)inventory=data.inventory;if(data.ok){roomFood=Math.min(100,roomFood+Number(data.gain||0));updateRoomStats();showMessage(data.message||"Ты поел!");}else showMessage(data.message||"Не удалось использовать еду");if(inRoom)renderFoodControls();}
     if(data.type==="petPurchaseResult"){
       if(data.wallet)updateWallet(data.wallet);
