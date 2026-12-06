@@ -85,7 +85,7 @@ scene.add(sun);
 
 const obstacles = [];
 const PLAYER_RADIUS = 0.55;
-const MAP_LIMIT = 180;
+const MAP_LIMIT = 88; // граница существующей земли (площадка 180×180)
 
 function addObstacle(x,z,width,depth){
   obstacles.push({
@@ -329,6 +329,13 @@ function checkPickupCollection(time){
   if(!socket || socket.readyState!==WebSocket.OPEN || time-pickupSendAt<180) return;
   for(const [id,mesh] of pickupMeshes){
     if(Math.hypot(player.position.x-mesh.position.x,player.position.z-mesh.position.z)<1.55){
+      // Сначала отправляем актуальную позицию, затем запрос на сбор монеты.
+      // WebSocket сохраняет порядок сообщений, поэтому сервер проверит расстояние
+      // по последней позиции, а не по устаревшему кадру.
+      socket.send(JSON.stringify({
+        type:"move",x:player.position.x,y:player.position.y,
+        z:player.position.z,rotation:player.rotation.y
+      }));
       socket.send(JSON.stringify({type:"collectPickup",serverId:"server-1",pickupId:id}));
       pickupSendAt=time;
       break;
