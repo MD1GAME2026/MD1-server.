@@ -793,15 +793,20 @@ function connect(){
 
     if(data.type==="playerLook"){
       const old=otherPlayers.get(data.playerId);
-      if(old){const pos=old.position.clone(),rot=old.rotation.y;scene.remove(old);const avatar=buildLookAvatar(data.look);avatar.position.copy(pos);avatar.rotation.y=rot;otherPlayers.set(data.playerId,avatar);}
+      if(old){const pos=old.position.clone(),rot=old.rotation.y,target=old.userData.targetPosition?.clone()||pos.clone(),targetRot=old.userData.targetRotation??rot;scene.remove(old);const avatar=buildLookAvatar(data.look);avatar.position.copy(pos);avatar.rotation.y=rot;avatar.userData.targetPosition=target;avatar.userData.targetRotation=targetRot;otherPlayers.set(data.playerId,avatar);}
     }
 
     if(data.type==="playerMoved"){
-      const p=otherPlayers.get(data.playerId);
-      if(p){
+      let p=otherPlayers.get(data.playerId);
+      // Если пакет движения пришёл раньше playerJoined/welcome, создаём аватар по умолчанию.
+      if(!p){
+        p=makeCharacter(0x44bbff);
         p.position.set(data.x,data.y,data.z);
-        p.rotation.y=data.rotation;
+        otherPlayers.set(data.playerId,p);
       }
+      p.userData.targetPosition ||= new THREE.Vector3();
+      p.userData.targetPosition.set(data.x,data.y,data.z);
+      p.userData.targetRotation=Number(data.rotation)||0;
     }
 
     if(data.type==="playerLeft"){
@@ -835,6 +840,8 @@ function addOther(data){
   const avatar=data.look?buildLookAvatar(data.look):makeCharacter(0x44bbff);
   avatar.position.set(data.x,data.y,data.z);
   avatar.rotation.y=data.rotation||0;
+  avatar.userData.targetPosition=new THREE.Vector3(data.x,data.y,data.z);
+  avatar.userData.targetRotation=Number(data.rotation)||0;
   otherPlayers.set(data.playerId,avatar);
 }
 
@@ -973,8 +980,9 @@ if(!localStorage.getItem("md1_player_look")&&!creatorWasOpened)openCreator();
   let dx=0;
   let dz=0;
 
-  dx=moveX*speed;
-  dz=moveZ*speed;
+  // Движение относительно направления камеры: вперёд всегда туда, куда смотрит экран.
+  dx=(moveX*Math.cos(cameraYaw)+moveZ*Math.sin(cameraYaw))*speed;
+  dz=(-moveX*Math.sin(cameraYaw)+moveZ*Math.cos(cameraYaw))*speed;
 
   const nextX=inRoom?Math.max(-7.8,Math.min(7.8,player.position.x+dx)):Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,player.position.x+dx));
   const nextZ=inRoom?Math.max(113,Math.min(127,player.position.z+dz)):Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,player.position.z+dz));
@@ -1010,6 +1018,16 @@ if(!localStorage.getItem("md1_player_look")&&!creatorWasOpened)openCreator();
     player.position.y=0;
     velocityY=0;
     onGround=true;
+  }
+
+  // Плавное отображение движения остальных игроков.
+  for(const avatar of otherPlayers.values()){
+    if(avatar.userData.targetPosition){
+      avatar.position.lerp(avatar.userData.targetPosition,0.32);
+      const targetRot=avatar.userData.targetRotation??avatar.rotation.y;
+      let diff=(targetRot-avatar.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;
+      avatar.rotation.y+=diff*0.32;
+    }
   }
 
   // СБОР МОНЕТ
