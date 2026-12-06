@@ -671,7 +671,7 @@ const lookOptions={
  girlOutfit:["Платье","Юбка"],skirt:["Розовая","Жёлтая","Красная в белый горошек","Фиолетовая","Простая красная"],
  shoes:["Кроссовки","Туфли на каблуке"]
 };
-function lookColor(name,fallback){const map={"Красная":0xe34b4b,"Красные":0xe34b4b,"Синяя":0x3478d4,"Синие":0x3478d4,"Розовая":0xe879b5,"Розовые":0xe879b5,"Жёлтая":0xe8c83e,"Жёлтые":0xe8c83e,"Радужная":0x9b59d0,"Разноцветные":0x9b59d0,"Карие":0x754323,"Зелёные":0x31a65b};return map[name]||fallback;}
+function lookColor(name,fallback){const map={"Красная":0xe34b4b,"Красные":0xe34b4b,"Синяя":0x3478d4,"Синие":0x3478d4,"Розовая":0xe879b5,"Розовые":0xe879b5,"Жёлтая":0xe8c83e,"Жёлтые":0xe8c83e,"Радужная":0x9b59d0,"Разноцветные":0x9b59d0,"Шорты красные":0xe34b4b,"Шорты синие":0x3478d4,"Шорты жёлтые":0xe8c83e,"Шорты розовые":0xe879b5,"Шорты разноцветные":0x9b59d0,"Карие":0x754323,"Зелёные":0x31a65b};return map[name]||fallback;}
 function buildLookAvatar(look){
  const shirt=look.gender==="Девочка"?(look.girlOutfit==="Платье"?look.skirt:look.skirt):look.shirt;
  const pants=look.gender==="Девочка"?look.skirt:look.pants;
@@ -789,6 +789,11 @@ function connect(){
       addOther(data.player);
       online++;
       updateStatus("🟢 В сети");
+    }
+
+    if(data.type==="playerLook"){
+      const old=otherPlayers.get(data.playerId);
+      if(old){const pos=old.position.clone(),rot=old.rotation.y;scene.remove(old);const avatar=buildLookAvatar(data.look);avatar.position.copy(pos);avatar.rotation.y=rot;otherPlayers.set(data.playerId,avatar);}
     }
 
     if(data.type==="playerMoved"){
