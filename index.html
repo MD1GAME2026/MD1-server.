@@ -284,6 +284,35 @@ portalNames.forEach((name,i)=>{
   scene.add(label);
 });
 
+// ЛЁГКИЙ ПАРКУР — короткая дорожка рядом с синим порталом
+// Невысокие площадки расположены над землёй: можно спокойно тренировать прыжки.
+const easyParkourPads = [
+  {x:-14,z:-7,y:0.22,w:4.2,d:3.2,color:0x62d5ff},
+  {x:-10,z:-11,y:0.38,w:3.2,d:3.2,color:0x7ce6c1},
+  {x:-14,z:-15,y:0.52,w:3.2,d:3.2,color:0xffdf70},
+  {x:-18,z:-19,y:0.38,w:3.2,d:3.2,color:0xffa7c8},
+  {x:-14,z:-23,y:0.22,w:4.2,d:3.2,color:0x9c8cff}
+];
+easyParkourPads.forEach((p,i)=>{
+  const pad=block(p.x,p.y,p.z,p.w,0.45,p.d,p.color);
+  pad.material.roughness=0.72;
+  // Небольшой светящийся маркер в центре каждой площадки.
+  const marker=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18,0.18,0.08,16),
+    new THREE.MeshStandardMaterial({color:0xffffff,emissive:p.color,emissiveIntensity:0.45})
+  );
+  marker.position.set(p.x,p.y+0.27,p.z);
+  scene.add(marker);
+});
+// Арка финиша
+block(-14,1.8,-27,0.35,3.6,0.35,0xffd34e);
+block(-10.5,1.8,-27,0.35,3.6,0.35,0xffd34e);
+block(-12.25,3.55,-27,4,0.35,0.35,0xffd34e);
+const parkourSign=document.createElement("div");
+parkourSign.textContent="⭐ ЛЁГКИЙ ПАРКУР · ФИНИШ";
+parkourSign.style.cssText="position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:#18354ddd;color:#fff;font:bold 13px Arial;pointer-events:none;display:none;z-index:5";
+document.body.appendChild(parkourSign);
+
 // МОНЕТЫ НА КАРТЕ — общие предметы, синхронизированные сервером
 const pickupMeshes = new Map();
 const pickupGeometry = new THREE.CylinderGeometry(0.42,0.42,0.12,20);
