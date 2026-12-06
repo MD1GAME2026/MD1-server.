@@ -18,6 +18,25 @@ const worlds = new Map();
 const wallets = new Map();
 const playerPets = new Map();
 const inventories = new Map();
+const LOOK_OPTIONS = {
+ gender:["Мальчик","Девочка"],eyes:["Синие","Зелёные","Карие","Узкие","Большие"],
+ shirt:["Красная","Синяя","Розовая","Жёлтая","Радужная"],
+ pants:["Красные","Синие","Жёлтые","Розовые","Разноцветные"],
+ shorts:["Нет","Шорты красные","Шорты синие","Шорты жёлтые","Шорты розовые","Шорты разноцветные"],
+ cap:["Красная","Синяя","Розовая","Радужная","Жёлтая","Без кепки"],
+ hair:["Короткие","Длинные","Без волос","Кудрявые"],
+ glasses:["Разноцветные","В крапинку","Красные","Розовые","Жёлтые","Без очков"],
+ girlOutfit:["Платье","Юбка"],skirt:["Розовая","Жёлтая","Красная в белый горошек","Фиолетовая","Простая красная"],
+ shoes:["Кроссовки","Туфли на каблуке"]
+};
+function sanitizeLook(value) {
+ if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+ const clean = {};
+ for (const [key, options] of Object.entries(LOOK_OPTIONS)) {
+   if (options.includes(value[key])) clean[key] = value[key];
+ }
+ return Object.keys(clean).length >= 3 ? clean : null;
+}
 const ITEM_CATALOG = {
  apple:{coins:500,crystals:1,kind:"food",effect:1},watermelon:{coins:1500,crystals:10,kind:"food",effect:5},melon:{coins:2500,crystals:15,kind:"food",effect:10},
  sofa:{coins:500,kind:"furniture"},bed:{coins:500,kind:"furniture"},lamp:{coins:500,kind:"furniture"},armchair:{coins:750,kind:"furniture"},table:{coins:750,kind:"furniture"},computer:{coins:1000,kind:"furniture"},
@@ -145,7 +164,8 @@ wss.on("connection", (ws) => {
         x: 0,
         y: 0,
         z: 12,
-        rotation: 0
+        rotation: 0,
+        look: sanitizeLook(message.look)
       };
 
       world.set(playerId, player);
@@ -169,6 +189,7 @@ wss.on("connection", (ws) => {
         wallet,
         pets,
         inventory,
+        look: player.look,
         pickups: worldState.pickups.filter(p => !worldState.collected.has(p.id)),
         playerId,
         players: [...world.entries()]
@@ -178,7 +199,8 @@ wss.on("connection", (ws) => {
             x: p.x,
             y: p.y,
             z: p.z,
-            rotation: p.rotation
+            rotation: p.rotation,
+            look: p.look
           }))
       });
 
@@ -189,7 +211,8 @@ wss.on("connection", (ws) => {
           x: player.x,
           y: player.y,
           z: player.z,
-          rotation: player.rotation
+          rotation: player.rotation,
+          look: player.look
         }
       }, ws);
     }
@@ -344,6 +367,18 @@ wss.on("connection", (ws) => {
       }
       wallet[currency]-=price;inv[id]=(inv[id]||0)+1;wallets.set(ws.playerId,wallet);inventories.set(ws.playerId,inv);
       send(ws,{type:"itemPurchaseResult",ok:true,message:"Покупка успешна!",wallet,inventory:inv});
+    }
+
+    if (message.type === "setLook" && ws.world && ws.playerId) {
+      const player = ws.world.get(ws.playerId);
+      const look = sanitizeLook(message.look);
+      if (!player || !look) {
+        send(ws, { type:"lookResult", ok:false, message:"Не удалось сохранить внешний вид" });
+        return;
+      }
+      player.look = look;
+      broadcast(ws.world, { type:"playerLook", playerId:ws.playerId, look });
+      send(ws, { type:"lookResult", ok:true, look });
     }
 
     if (message.type === "move" && ws.world && ws.playerId) {
