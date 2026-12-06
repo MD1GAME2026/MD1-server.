@@ -385,11 +385,14 @@ wss.on("connection", (ws) => {
       const player = ws.world.get(ws.playerId);
       if (!player) return;
 
-      player.x = Number(message.x) || 0;
-      player.y = Number(message.y) || 0;
-      player.z = Number(message.z) || 0;
-      player.rotation = Number(message.rotation) || 0;
+      const values = [message.x, message.y, message.z, message.rotation].map(Number);
+      if (!values.every(Number.isFinite)) return;
+      player.x = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, values[0]));
+      player.y = Math.max(0, Math.min(30, values[1]));
+      player.z = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, values[2]));
+      player.rotation = values[3];
 
+      // Рассылаем позицию всем остальным игрокам этого же сервера.
       broadcast(ws.world, {
         type: "playerMoved",
         playerId: ws.playerId,
