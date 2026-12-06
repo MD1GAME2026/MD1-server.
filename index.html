@@ -14,7 +14,7 @@ body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif}
 #wallet{margin-top:7px;background:#222c;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:bold;display:flex;gap:12px}
 .currency{white-space:nowrap}
 #help{position:fixed;top:12px;right:12px;background:#222a;color:white;padding:10px;border-radius:10px;font-size:12px;text-align:right}
-#controls{position:fixed;bottom:20px;left:15px;z-index:5;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+#joystickBase{position:fixed;left:22px;bottom:24px;width:126px;height:126px;border-radius:50%;z-index:12;background:radial-gradient(circle,#ffffff38,#18283d66);border:2px solid #ffffff88;box-shadow:0 3px 12px #0005;touch-action:none;display:flex;align-items:center;justify-content:center}#joystickThumb{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#ffffffed,#b9c9dcdd);border:2px solid #ffffff;box-shadow:0 3px 10px #0007;pointer-events:none;transform:translate(0,0)}
 button{border:0;border-radius:12px;background:#222b;color:white;padding:14px;font-size:18px;touch-action:none}
 #jump{position:fixed;bottom:35px;right:25px;z-index:5;background:#1678df}
 #message{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#222b;color:white;padding:9px 14px;border-radius:10px;font-size:13px;z-index:5;white-space:nowrap}
@@ -43,10 +43,7 @@ WASD — движение<br>
 Мышь / палец — камера<br>
 Колесо / 2 пальца — масштаб
 </div>
-<div id="controls">
-<span></span><button data-key="w">▲</button><span></span>
-<button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
-</div>
+<div id="joystickBase" aria-label="Джойстик движения"><div id="joystickThumb"></div></div>
 <button id="jump">ПРЫЖОК</button><button id="battleAttack" style="position:fixed;display:none;right:22px;bottom:110px;z-index:9;background:#b83232">⚔️ УДАР</button><button id="battleBlock" style="position:fixed;display:none;right:22px;bottom:170px;z-index:9;background:#555">🛡️ БЛОК</button><button id="profileButton">👤 Профиль</button><button id="roomButton" style="position:fixed;right:18px;top:118px;z-index:8;background:#8b5bd6;font-size:14px;padding:11px 13px">🏠 Моя комната</button>
 <div id="message">Добро пожаловать в МД1!</div>
 <div id="roomPanel"><button id="roomClose" aria-label="Закрыть меню">✕</button><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><h3 style="margin:12px 0 5px">🛋️ Моя мебель</h3><div id="roomFurnitureControls" style="display:grid;gap:6px;text-align:left"></div><p style="font-size:12px">Купленная мебель появится здесь. Выбери предмет, цвет и место в комнате.</p><button id="bedButton">🛏️ Лечь спать</button><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Выбрать еду</button><div id="foodInventoryControls" style="display:grid;gap:6px;margin:8px 0;text-align:left"></div><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
@@ -701,9 +698,10 @@ function renderCreator(){
  keys.forEach(key=>{const section=document.createElement("section");const h=document.createElement("h3");h.textContent=labels[key];section.appendChild(h);const row=document.createElement("div");row.className="choiceRow";lookOptions[key].forEach(value=>{const b=document.createElement("button");b.textContent=value;if(creatorLook[key]===value)b.classList.add("selected");b.onclick=()=>{creatorLook[key]=value;if(key==="gender"){creatorLook.gender=value;}renderCreator();};row.appendChild(b);});section.appendChild(row);root.appendChild(section);});
  document.getElementById("creatorPreview").textContent=creatorLook.gender==="Девочка"?"👧":"👦";
 }
-function openCreator(){creatorLook={...playerLook};renderCreator();document.getElementById("creatorPanel").style.display="block";}
+let creatorWasOpened=false;
+function openCreator(){if(creatorWasOpened)return;creatorWasOpened=true;creatorLook={...playerLook};renderCreator();document.getElementById("creatorPanel").style.display="block";}
 
-document.getElementById("creatorDone").onclick=()=>{playerLook={...creatorLook};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);document.getElementById("creatorPanel").style.display="none";refreshProfile();showMessage("Твой персонаж готов!");};
+document.getElementById("creatorDone").addEventListener("click",()=>{playerLook={...creatorLook};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"setLook",look:playerLook}));document.getElementById("creatorPanel").style.display="none";refreshProfile();showMessage("Твой персонаж готов!");});
 
 // ПРОФИЛЬ И СКИНЫ ИГРОКА
 let currentSkinColor=0x3478d4;
@@ -733,7 +731,8 @@ function connect(){
       type:"join",
       serverId:"server-1",
       playerId,
-      pets:JSON.parse(localStorage.getItem("md1_owned_pets")||"[]")
+      pets:JSON.parse(localStorage.getItem("md1_owned_pets")||"[]"),
+      look:JSON.parse(localStorage.getItem("md1_player_look")||"null")
     }));
     updateStatus("🟢 Сервер подключён");
   };
@@ -746,6 +745,7 @@ function connect(){
     if(data.type==="battleUpdate"){battleLives=data.lives;document.getElementById("battleStatus").textContent="❤️ Жизни: "+battleLives+" · "+(data.message||"Бой идёт");if(battleLives<=0){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";showMessage("Ты выбыл из боя!");}}
     if(data.type==="battleResult"){battleActive=false;document.getElementById("battleAttack").style.display="none";document.getElementById("battleBlock").style.display="none";document.getElementById("battleStatus").textContent=data.message;showMessage(data.message);player.position.set(0,0,8);}
     if(data.type==="welcome"){
+      if(data.look){playerLook={...defaultLook,...data.look};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);}
       if(data.wallet) updateWallet(data.wallet);
       ownedPets=data.pets||[];localStorage.setItem("md1_owned_pets",JSON.stringify(ownedPets));inventory=data.inventory||{};refreshProfile();
       if(ownedPets.length){equippedPet=ownedPets[0].id;updatePetAvatar();}
@@ -827,7 +827,7 @@ function addOther(data){
   if(data.playerId===playerId) return;
   if(otherPlayers.has(data.playerId)) return;
 
-  const avatar=makeCharacter(0x44bbff);
+  const avatar=data.look?buildLookAvatar(data.look):makeCharacter(0x44bbff);
   avatar.position.set(data.x,data.y,data.z);
   avatar.rotation.y=data.rotation||0;
   otherPlayers.set(data.playerId,avatar);
@@ -858,6 +858,22 @@ document.querySelectorAll("[data-key]").forEach(button=>{
   button.addEventListener("pointerleave",()=>{keys[key]=false;});
   button.addEventListener("pointercancel",()=>{keys[key]=false;});
 });
+
+// ВИРТУАЛЬНЫЙ ДЖОЙСТИК В СТИЛЕ ROBLOX
+const joystickBase=document.getElementById("joystickBase");
+const joystickThumb=document.getElementById("joystickThumb");
+let joystickPointer=null,joystickX=0,joystickY=0;
+function updateJoystick(e){
+ const r=joystickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let x=e.clientX-cx,y=e.clientY-cy;const max=42,len=Math.hypot(x,y);
+ if(len>max){x=x/len*max;y=y/len*max;}
+ joystickX=x/max;joystickY=y/max;
+ joystickThumb.style.transform="translate("+x+"px,"+y+"px)";
+}
+joystickBase.addEventListener("pointerdown",e=>{e.preventDefault();joystickPointer=e.pointerId;joystickBase.setPointerCapture(e.pointerId);updateJoystick(e);});
+joystickBase.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer)updateJoystick(e);});
+function resetJoystick(e){if(e.pointerId!==joystickPointer)return;joystickPointer=null;joystickX=0;joystickY=0;joystickThumb.style.transform="translate(0,0)";}
+joystickBase.addEventListener("pointerup",resetJoystick);joystickBase.addEventListener("pointercancel",resetJoystick);
 
 // ПРЫЖОК
 document.getElementById("jump").addEventListener("pointerdown",jump);
@@ -938,9 +954,11 @@ renderer.domElement.addEventListener("wheel",e=>{
 // АНИМАЦИЯ
 function animate(time){
   requestAnimationFrame(animate);
-if(!localStorage.getItem("md1_player_look"))openCreator();
+if(!localStorage.getItem("md1_player_look")&&!creatorWasOpened)openCreator();
 
-  const moving=!!(keys.w||keys.a||keys.s||keys.d);
+  const moveX=Math.max(-1,Math.min(1,(keys.d?1:0)-(keys.a?1:0)+joystickX));
+  const moveZ=Math.max(-1,Math.min(1,(keys.s?1:0)-(keys.w?1:0)+joystickY));
+  const moving=Math.hypot(moveX,moveZ)>0.08;
   const delta=Math.min(0.05,(time-(animate.lastTime||time))/1000);animate.lastTime=time;
   if(moving)walkCharge=Math.min(1,walkCharge+delta/2.5);else walkCharge=Math.max(0,walkCharge-delta/1.1);
   const hungerSpeedFactor=roomFood<25?0.65:roomFood<50?0.8:1;
@@ -950,10 +968,8 @@ if(!localStorage.getItem("md1_player_look"))openCreator();
   let dx=0;
   let dz=0;
 
-  if(keys.w) dz-=speed;
-  if(keys.s) dz+=speed;
-  if(keys.a) dx-=speed;
-  if(keys.d) dx+=speed;
+  dx=moveX*speed;
+  dz=moveZ*speed;
 
   const nextX=inRoom?Math.max(-7.8,Math.min(7.8,player.position.x+dx)):Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,player.position.x+dx));
   const nextZ=inRoom?Math.max(113,Math.min(127,player.position.z+dz)):Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,player.position.z+dz));
