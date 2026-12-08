@@ -224,7 +224,10 @@ wss.on("connection", (ws) => {
       const pickup = worldState.pickups.find(p => p.id === message.pickupId);
       if (!pickup || worldState.collected.has(pickup.id)) return;
       const distance = Math.hypot(player.x - pickup.x, player.z - pickup.z);
-      if (distance > 2.2) return;
+      if (distance > 3.2) {
+        send(ws, { type:"pickupRejected", pickupId:pickup.id, message:"Подойди ближе к монете" });
+        return;
+      }
 
       worldState.collected.add(pickup.id);
       const wallet = wallets.get(ws.playerId) || { coins: 1000, crystals: 0 };
