@@ -310,8 +310,32 @@ block(-10.5,1.8,-27,0.35,3.6,0.35,0xffd34e);
 block(-12.25,3.55,-27,4,0.35,0.35,0xffd34e);
 const parkourSign=document.createElement("div");
 parkourSign.textContent="⭐ ЛЁГКИЙ ПАРКУР · ФИНИШ";
-parkourSign.style.cssText="position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:#18354ddd;color:#fff;font:bold 13px Arial;pointer-events:none;display:none;z-index:5";
+parkourSign.style.cssText="position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:#18354ddd;color:#fff;font:bold 13px Arial;pointer-events:none;display:block;z-index:5";
 document.body.appendChild(parkourSign);
+
+
+let parkourActive=false,parkourNear=false,parkourFinished=false;
+const parkourReturn=document.createElement("button");
+parkourReturn.textContent="↩ ВЕРНУТЬСЯ В ГОРОД";
+parkourReturn.style.cssText="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:15;background:#174b83;color:white;padding:12px 16px;border-radius:12px;font-weight:bold";
+document.body.appendChild(parkourReturn);
+function enterParkour(){
+  if(inRoom||parkourActive)return;
+  closeShop();closeBattle();
+  parkourActive=true;parkourFinished=false;
+  player.position.set(-14,0,-4.2);velocityY=0;onGround=true;
+  cameraYaw=0;cameraDistance=8;
+  parkourSign.style.display="block";
+  parkourSign.textContent="⭐ ЛЁГКИЙ ПАРКУР · ДОБЕРИСЬ ДО ЗОЛОТОЙ АРКИ";
+  parkourReturn.style.display="block";
+  showMessage("Ты вошёл в лёгкий паркур! Доберись до золотой арки.");
+}
+function leaveParkour(){
+  parkourActive=false;parkourSign.style.display="none";parkourReturn.style.display="none";
+  player.position.set(0,0,8);velocityY=0;onGround=true;
+  showMessage("Ты вернулся в главный город.");
+}
+parkourReturn.addEventListener("click",leaveParkour);
 
 // МОНЕТЫ НА КАРТЕ — общие предметы, синхронизированные сервером
 const pickupMeshes = new Map();
@@ -357,7 +381,7 @@ let pickupSendAt=0;
 function checkPickupCollection(time){
   if(!socket || socket.readyState!==WebSocket.OPEN || time-pickupSendAt<180) return;
   for(const [id,mesh] of pickupMeshes){
-    if(Math.hypot(player.position.x-mesh.position.x,player.position.z-mesh.position.z)<1.55){
+    if(Math.hypot(player.position.x-mesh.position.x,player.position.z-mesh.position.z)<2.6){
       // Сначала отправляем актуальную позицию, затем запрос на сбор монеты.
       // WebSocket сохраняет порядок сообщений, поэтому сервер проверит расстояние
       // по последней позиции, а не по устаревшему кадру.
@@ -1089,6 +1113,17 @@ if(!localStorage.getItem("md1_player_look")&&!creatorWasOpened)openCreator();
   const nearBattle=!inRoom&&Math.hypot(player.position.x,player.position.z-24)<5.2;
   if(nearBattle&&!battleNear&&!battleOpen&&!battleActive){openBattle();showMessage("Выбери настройки боя!");}
   battleNear=nearBattle;
+
+
+  // Синий портал паркура: при входе действительно переносит игрока на трассу.
+  const nearParkourPortal=!inRoom&&!parkourActive&&Math.hypot(player.position.x+14,player.position.z)<3.8;
+  if(nearParkourPortal&&!parkourNear){enterParkour();}
+  parkourNear=nearParkourPortal;
+  if(parkourActive&&!parkourFinished&&player.position.z<=-25.5&&Math.abs(player.position.x+14)<3.8){
+    parkourFinished=true;
+    parkourSign.textContent="🏆 ПАРКУР ПРОЙДЕН!";
+    showMessage("🏆 Отлично! Ты прошёл лёгкий паркур!");
+  }
 
   // Открытие магазина при подходе к жёлтому порталу
   const nearShop=!inRoom&&Math.hypot(player.position.x-14,player.position.z)<5.2;
