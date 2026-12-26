@@ -348,6 +348,23 @@ wss.on("connection", (ws) => {
       send(ws,{type:"foodUseResult",ok:true,gain:food.effect,inventory:wallet,message:"Съедено! Сытость восстановлена на "+food.effect+"%."});
     }
 
+    if(message.type==="placeFurniture"&&ws.world&&ws.playerId){
+      const id=String(message.itemId||"");
+      const item=ITEM_CATALOG[id];
+      const inv=inventories.get(ws.playerId)||{};
+      if(!item||item.kind!=="furniture"){
+        send(ws,{type:"furniturePlaceResult",ok:false,itemId:id,message:"Этот предмет нельзя разместить",inventory:inv});
+        return;
+      }
+      if((Number(inv[id])||0)<1){
+        send(ws,{type:"furniturePlaceResult",ok:false,itemId:id,message:"Нет свободного предмета в инвентаре",inventory:inv});
+        return;
+      }
+      inv[id]-=1;
+      inventories.set(ws.playerId,inv);
+      send(ws,{type:"furniturePlaceResult",ok:true,itemId:id,inventory:inv,message:"Предмет размещён в комнате!"});
+    }
+
     if(message.type==="buyItem"&&ws.world&&ws.playerId){
       const id=String(message.itemId||""),currency=message.currency==="crystals"?"crystals":"coins",item=ITEM_CATALOG[id],wallet=wallets.get(ws.playerId);
       if(!item||!wallet){send(ws,{type:"itemPurchaseResult",ok:false,message:"Товар не найден"});return;}
