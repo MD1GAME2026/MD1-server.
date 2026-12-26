@@ -587,8 +587,8 @@ function renderRoomFurniture(){
    const apply=document.createElement("button");apply.textContent="Поставить";apply.style.cssText="font-size:12px;padding:7px;background:#238b65";
    apply.onclick=()=>{if(!socket||socket.readyState!==WebSocket.OPEN){showMessage("Нет соединения");return;}apply.disabled=true;socket.send(JSON.stringify({type:"placeFurniture",itemId:item.id,color:Number(color.value),position:Number(place.value)}));};
    controls.append(color,place,apply);row.appendChild(controls);
-   if(saved&&!roomFurnitureMeshes[item.id])roomFurnitureMeshes[item.id]=makeRoomFurniture(item.id,roomFurnitureColors[saved.color||0].hex,saved.position||0);
-  }else{const hint=document.createElement("small");hint.textContent="Купи предмет в магазине, чтобы разместить его.";hint.style.display="block";row.appendChild(hint);}
+  }else{const hint=document.createElement("small");hint.textContent=roomPlacedFurniture[item.id]?"Предмет уже стоит в комнате.":"Купи предмет в магазине, чтобы разместить его.";hint.style.display="block";row.appendChild(hint);}
+  const saved=roomPlacedFurniture[item.id];if(saved&&!roomFurnitureMeshes[item.id])roomFurnitureMeshes[item.id]=makeRoomFurniture(item.id,roomFurnitureColors[saved.color||0].hex,saved.position||0);
   host.appendChild(row);
  });
 }
