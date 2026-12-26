@@ -593,8 +593,28 @@ function renderRoomFurniture(){
  });
 }
 
-function startNightmare(){nightmareActive=true;nightmareLives=3;document.getElementById("nightmarePanel").style.display="flex";document.getElementById("nightmareLives").textContent="❤️❤️❤️";document.getElementById("nightmareText").textContent="Кошмар! Выбери действие, чтобы сохранить жизни.";}
-function nightmareAction(){if(!nightmareActive)return;const hit=Math.random()<0.38;if(hit)nightmareLives--;document.getElementById("nightmareLives").textContent="❤️".repeat(nightmareLives);if(nightmareLives<=0){nightmareActive=false;document.getElementById("nightmarePanel").style.display="none";nightmareResultFactor=0;showMessage("Кошмар победил. Сон не восстановлен.");return;}if(nightmareLives===1)nightmareResultFactor=1/3;else if(nightmareLives===2)nightmareResultFactor=0.5;else nightmareResultFactor=1;const txt=hit?"Кошмар задел тебя! Попробуй ещё раз.":"Ты увернулся! Продолжай спасаться.";document.getElementById("nightmareText").textContent=txt+" Осталось жизней: "+nightmareLives+". Нажми ещё раз, чтобы попытаться проснуться.";if(!hit&&Math.random()<0.55){nightmareActive=false;document.getElementById("nightmarePanel").style.display="none";sleepStartValue=roomSleep;sleepMilestone=0;sleepStarted=Date.now();showMessage("Ты пережил кошмар! Сон восстановится по оставшимся жизням.");}}
+let nightmareStep=0;
+function startNightmare(){nightmareActive=true;nightmareLives=3;nightmareStep=0;document.getElementById("nightmarePanel").style.display="flex";document.getElementById("nightmareLives").textContent="❤️❤️❤️";document.getElementById("nightmareText").textContent="За тобой гонится тень! Переживи 6 испытаний: уворачивайся или прячься.";}
+function nightmareAction(){
+ if(!nightmareActive)return;
+ nightmareStep++;
+ const hit=Math.random()<0.28;
+ if(hit)nightmareLives--;
+ document.getElementById("nightmareLives").textContent="❤️".repeat(nightmareLives);
+ if(nightmareLives<=0){
+  nightmareActive=false;nightmareResultFactor=0;
+  document.getElementById("nightmarePanel").style.display="none";
+  showMessage("Кошмар догнал тебя. Сон не восстановлен.");return;
+ }
+ nightmareResultFactor=nightmareLives===3?1:nightmareLives===2?0.5:1/3;
+ if(nightmareStep>=6){
+  nightmareActive=false;document.getElementById("nightmarePanel").style.display="none";
+  sleepStartValue=roomSleep;sleepMilestone=0;sleepStarted=Date.now();
+  showMessage("Ты убежал от кошмара! Сон восстановится с учётом оставшихся жизней.");return;
+ }
+ const scenes=["Тень приближается по коридору!","Шаги уже за дверью!","Монстр заметил движение!","Нужно быстро сменить укрытие!","Это последняя попытка уйти от погони!"];
+ document.getElementById("nightmareText").textContent=(hit?"Тень задела тебя! ":"Удачно! Ты избежал опасности. ")+scenes[Math.min(nightmareStep-1,scenes.length-1)]+" Испытание "+nightmareStep+" из 6. Выбери следующее действие.";
+}
 ["nightmareDodge","nightmareHide"].forEach(id=>document.getElementById(id).onclick=nightmareAction);
 document.getElementById("nightmareWake").onclick=()=>{nightmareActive=false;nightmareResultFactor=0;sleepStarted=0;document.getElementById("nightmarePanel").style.display="none";showMessage("Ты проснулся после кошмара.");};
 function updateRoomStats(){document.getElementById("roomStats").textContent="🍎 Сытость: "+Math.round(roomFood)+"% · 💧 Вода: "+Math.round(roomWater)+"% · 😴 Сон: "+Math.round(roomSleep)+"%";}
@@ -817,6 +837,8 @@ function connect(){
       data.players?.forEach(addOther);
       updateStatus("🟢 В сети");
     }
+
+    if(data.type==="parkourReward"){if(data.ok){updateWallet(data.wallet);refreshProfile();showMessage("🏆 Паркур пройден! +25 монет!");}else showMessage(data.message||"Награда уже получена.");}
 
     if(data.type==="walletUpdate"){
       updateWallet(data.wallet);refreshProfile();
@@ -1130,10 +1152,11 @@ if(!localStorage.getItem("md1_player_look")&&!creatorWasOpened)openCreator();
   const nearParkourPortal=!inRoom&&!parkourActive&&Math.hypot(player.position.x+14,player.position.z)<3.8;
   if(nearParkourPortal&&!parkourNear){enterParkour();}
   parkourNear=nearParkourPortal;
-  if(parkourActive&&!parkourFinished&&player.position.z<=-25.5&&Math.abs(player.position.x+14)<3.8){
+  if(parkourActive&&!parkourFinished&&player.position.z<=-25.5&&Math.abs(player.position.x+12.25)<2.8){
     parkourFinished=true;
     parkourSign.textContent="🏆 ПАРКУР ПРОЙДЕН!";
-    showMessage("🏆 Отлично! Ты прошёл лёгкий паркур!");
+    if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify({type:"parkourComplete",serverId:"server-1"}));showMessage("🏆 Финиш! Проверяем награду…");}
+    else showMessage("Финиш пройден, но нет соединения — награда пока не начислена.");
   }
 
   // Открытие магазина при подходе к жёлтому порталу
