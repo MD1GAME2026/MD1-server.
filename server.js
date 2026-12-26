@@ -362,7 +362,7 @@ wss.on("connection", (ws) => {
       }
       inv[id]-=1;
       inventories.set(ws.playerId,inv);
-      send(ws,{type:"furniturePlaceResult",ok:true,itemId:id,inventory:inv,message:"Предмет размещён в комнате!"});
+      send(ws,{type:"furniturePlaceResult",ok:true,itemId:id,color:Math.max(0,Math.min(6,Number(message.color)||0)),position:Math.max(0,Math.min(2,Number(message.position)||0)),inventory:inv,message:"Предмет размещён в комнате!"});
     }
 
     if(message.type==="buyItem"&&ws.world&&ws.playerId){
