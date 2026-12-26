@@ -18,6 +18,7 @@ const worlds = new Map();
 const wallets = new Map();
 const playerPets = new Map();
 const inventories = new Map();
+const parkourRewardAt = new Map();
 const LOOK_OPTIONS = {
  gender:["Мальчик","Девочка"],eyes:["Синие","Зелёные","Карие","Узкие","Большие"],
  shirt:["Красная","Синяя","Розовая","Жёлтая","Радужная"],
@@ -400,6 +401,25 @@ wss.on("connection", (ws) => {
       player.look = look;
       broadcast(ws.world, { type:"playerLook", playerId:ws.playerId, look });
       send(ws, { type:"lookResult", ok:true, look });
+    }
+
+    if(message.type==="parkourComplete"&&ws.world&&ws.playerId){
+      const player=ws.world.get(ws.playerId);
+      if(!player)return;
+      if(player.z>-24.5||Math.abs(player.x+12.25)>4.5){
+        send(ws,{type:"parkourReward",ok:false,message:"Доберись до золотой арки, чтобы получить награду."});
+        return;
+      }
+      const now=Date.now(),last=parkourRewardAt.get(ws.playerId)||0;
+      if(now-last<60000){
+        send(ws,{type:"parkourReward",ok:false,message:"Награда за это прохождение уже получена."});
+        return;
+      }
+      const wallet=wallets.get(ws.playerId)||{coins:1000,crystals:0};
+      wallet.coins+=25;
+      wallets.set(ws.playerId,wallet);
+      parkourRewardAt.set(ws.playerId,now);
+      send(ws,{type:"parkourReward",ok:true,wallet,gained:25});
     }
 
     if (message.type === "move" && ws.world && ws.playerId) {
