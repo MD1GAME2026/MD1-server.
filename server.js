@@ -48,6 +48,7 @@ const ITEM_CATALOG = {
  hugeJump:{coins:1250,kind:"potion"},flash:{coins:1250,kind:"potion"},healer:{coins:1400,kind:"potion"},extraHearts:{coins:1500,kind:"potion"}
 };
 const PET_CATALOG = { cat:{coins:2000,crystals:20}, dog:{coins:2000,crystals:20}, parrot:{coins:3000,crystals:50}, mouse:{coins:3000,crystals:30}, hamster:{coins:3000,crystals:30} };
+const MAP_LIMIT = 88;
 const MAX_PLAYERS = 100;
 const battleQueues = new Map();
 const battleMatches = new Map();
