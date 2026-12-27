@@ -529,7 +529,8 @@ let roomSleep=100, roomFood=100, roomWater=100;
 let sleepStarted=0,sleepStartValue=0,sleepMilestone=0,sleepDurationMinutes=30,sleepTargetGain=100;
 let sleepSessions=Number(localStorage.getItem('md1_sleep_sessions')||0),nightmareLives=3,nightmareActive=false,nightmareResultFactor=1;
 let nightmareTarget=Number(localStorage.getItem('md1_nightmare_target')||0);
-function prepareNightmareTarget(){if(!nightmareTarget||nightmareTarget<1||nightmareTarget>10){nightmareTarget=1+Math.floor(Math.random()*10);localStorage.setItem('md1_nightmare_target',String(nightmareTarget));}}
+let nightmareTargetBlock=Number(localStorage.getItem('md1_nightmare_block')||-1);
+function prepareNightmareTarget(){const blockIndex=Math.floor((sleepSessions-1)/10);if(nightmareTargetBlock!==blockIndex){nightmareTargetBlock=blockIndex;nightmareTarget=blockIndex*10+1+Math.floor(Math.random()*10);localStorage.setItem('md1_nightmare_target',String(nightmareTarget));localStorage.setItem('md1_nightmare_block',String(blockIndex));}}
 prepareNightmareTarget();
 roomSleep=Number(localStorage.getItem('md1_room_sleep')||100);
 window.addEventListener('beforeunload',()=>{localStorage.setItem('md1_room_sleep','100');localStorage.setItem('md1_sleep_sessions',String(sleepSessions));});
@@ -635,10 +636,8 @@ document.querySelectorAll(".sleepChoice").forEach(button=>button.addEventListene
  document.getElementById("sleepChoices").style.display="none";
  sleepSessions++;localStorage.setItem('md1_sleep_sessions',String(sleepSessions));
  prepareNightmareTarget();
- const positionInBlock=((sleepSessions-1)%10)+1;
- if(positionInBlock===nightmareTarget){
+ if(sleepSessions===nightmareTarget){
   startNightmare();
-  nightmareTarget=0;localStorage.setItem('md1_nightmare_target','0');
   return;
  }
  sleepStartValue=roomSleep;sleepMilestone=0;sleepStarted=Date.now();
