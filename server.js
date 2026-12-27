@@ -17,6 +17,7 @@ app.get("/health", (req, res) => {
 const worlds = new Map();
 const wallets = new Map();
 const playerPets = new Map();
+const equippedPets = new Map();
 const inventories = new Map();
 const parkourRewardAt = new Map();
 const LOOK_OPTIONS = {
@@ -190,6 +191,7 @@ wss.on("connection", (ws) => {
         type: "welcome",
         wallet,
         pets,
+        equippedPet: equippedPets.get(playerId) || null,
         inventory,
         look: player.look,
         pickups: worldState.pickups.filter(p => !worldState.collected.has(p.id)),
@@ -294,9 +296,10 @@ wss.on("connection", (ws) => {
     }
 
     if (message.type === "equipPet" && ws.world && ws.playerId) {
-      const petId = String(message.petId || "");
+      const petId = message.petId ? String(message.petId) : "";
       const owned = playerPets.get(ws.playerId) || [];
-      if (petId && !owned.some(p => p.id === petId)) return;
+      if (petId && !owned.some(p => p.id === petId)) { send(ws,{type:"error",message:"Сначала купи этого питомца."}); return; }
+      if(petId) equippedPets.set(ws.playerId,petId); else equippedPets.delete(ws.playerId);
       send(ws, { type:"petEquipped", petId:petId || null, pets:owned });
     }
 
