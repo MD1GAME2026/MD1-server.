@@ -291,6 +291,7 @@ wss.on("connection", (ws) => {
       wallet[currency] -= price[currency];
       owned.push({ id:petId, skin:1 });
       playerPets.set(ws.playerId, owned);
+      equippedPets.set(ws.playerId, petId);
       wallets.set(ws.playerId, wallet);
       send(ws, { type:"petPurchaseResult", ok:true, message:"Питомец куплен!", pets:owned, wallet });
     }
