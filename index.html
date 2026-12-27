@@ -48,7 +48,7 @@ WASD — движение<br>
 <div id="message">Добро пожаловать в МД1!</div>
 <div id="roomPanel"><button id="roomClose" aria-label="Закрыть меню">✕</button><h2>🏠 Моя комната</h2><p>Здесь можно отдохнуть, поесть и принять душ. Комната только твоя.</p><div id="roomStats">🍎 Сытость: 100% · 💧 Вода: 100% · 😴 Сон: 100%</div><h3 style="margin:12px 0 5px">🛋️ Моя мебель</h3><div id="roomFurnitureControls" style="display:grid;gap:6px;text-align:left"></div><p style="font-size:12px">Купленная мебель появится здесь. Выбери предмет, цвет и место в комнате.</p><button id="bedButton">🛏️ Лечь спать</button><div id="sleepChoices" style="display:none;margin:8px 0;padding:8px;background:#ffffff16;border-radius:10px"><b>Сколько времени поспать?</b><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px"><button class="sleepChoice" data-minutes="1">1 минута</button><button class="sleepChoice" data-minutes="5">5 минут</button><button class="sleepChoice" data-minutes="10">10 минут</button><button class="sleepChoice" data-minutes="30">30 минут</button></div></div><button id="showerButton">🚿 Принять душ</button><button id="foodButton">🍎 Выбрать еду</button><div id="foodInventoryControls" style="display:grid;gap:6px;margin:8px 0;text-align:left"></div><button id="leaveRoomButton">Выйти в город</button><p id="sleepInfo">Сон восстанавливается, пока персонаж отдыхает.</p></div>
 
-<div id="profilePanel"><button id="profileClose">✕</button><h2>👤 Профиль игрока</h2><div id="profileBalance"><span>🪙 <b id="profileCoins">1000</b></span><span>💎 <b id="profileCrystals">0</b></span></div><h3>📦 Свойства игрока</h3><div id="profileProperties">Загрузка данных…</div><h3>🎨 Смена скина</h3><div id="skinChoices"></div><h3>💾 Сохранённые скины (до 3)</h3><div id="savedSkins"></div><p style="font-size:12px;color:#d5dbea">Выбери цвет одежды, затем сохрани образ под своим названием.</p></div>
+<div id="profilePanel"><button id="profileClose">✕</button><h2>👤 Профиль игрока</h2><div id="profileBalance"><span>🪙 <b id="profileCoins">1000</b></span><span>💎 <b id="profileCrystals">0</b></span></div><h3>📦 Свойства игрока</h3><div id="profileProperties">Загрузка данных…</div><h3>🐾 Мои питомцы</h3><div id="profilePets"></div><p style="font-size:12px;color:#d5dbea">Можно выбрать одного питомца или гулять без питомца.</p><h3>🎨 Смена скина</h3><div id="skinChoices"></div><h3>💾 Сохранённые скины (до 3)</h3><div id="savedSkins"></div><p style="font-size:12px;color:#d5dbea">Выбери цвет одежды, затем сохрани образ под своим названием.</p></div>
 
 <div id="creatorPanel"><div id="creatorCard"><h2>✨ Создай своего персонажа</h2><p style="text-align:center;font-size:13px">Выбери внешний вид. Создание скина бесплатно!</p><div id="creatorPreview">🧍</div><div id="creatorOptions"></div><button id="creatorDone" style="display:block;width:100%;margin-top:16px;background:#238b65;font-weight:bold">Готово! Войти в игру</button></div></div>
 <div id="nightmarePanel"><div id="nightmareCard"><h2>🌙 КОШМАР!</h2><p id="nightmareText">Тебе снится страшный сон. У тебя 3 жизни. Выбери действие!</p><b id="nightmareLives">❤️❤️❤️</b><div><button id="nightmareDodge">Увернуться</button><button id="nightmareHide">Спрятаться</button><button id="nightmareWake">Проснуться</button></div></div></div><div id="battlePanel"><button id="battleClose">✕</button><h2>⚔️ БОИ МД1</h2><p id="battleStatus">Выбери настройки боя</p><b>Количество игроков</b><div class="battleRow" id="battlePlayers"></div><b>Карта</b><div class="battleRow" id="battleMaps"></div><b>Оружие</b><div class="battleRow" id="battleWeapons"></div><b>Броня</b><div class="battleRow" id="battleArmor"></div><p>❤️ 50 жизней · 🛡️ Щит блокирует урон, пока поднят</p><button id="battleReady" style="background:#238b52">Готов к бою</button><button id="battleExit">Выйти</button></div><div id="shopPanel"><button id="shopClose">✕</button><h2>🛍️ Магазин МД1</h2><div id="shopTabs"></div><div id="shopContent"></div><div class="shopNote">Подойди к жёлтому порталу, чтобы открыть магазин</div></div>
@@ -814,7 +814,10 @@ function refreshProfile(){
  const props=document.getElementById("profileProperties");
  if(!props)return;
  const petNames={cat:"Кот",dog:"Собака",parrot:"Попугай",mouse:"Мышка",hamster:"Хомяк"};
- props.innerHTML="🐾 Питомцы: "+(ownedPets.length?ownedPets.map(p=>petNames[p.id]||p.id).join(", "):"пока нет")+"<br>🎒 Предметов в инвентаре: "+Object.values(inventory||{}).reduce((a,b)=>a+(Number(b)||0),0)+"<br>🐾 Активный питомец: "+(equippedPet?(petNames[equippedPet]||equippedPet):"нет");
+ props.innerHTML="🐾 Куплено питомцев: "+ownedPets.length+"<br>🎒 Предметов в инвентаре: "+Object.values(inventory||{}).reduce((a,b)=>a+(Number(b)||0),0)+"<br>🐾 Сейчас с тобой: "+(equippedPet?(petNames[equippedPet]||equippedPet):"никого");
+ const petList=document.getElementById("profilePets");petList.innerHTML="";
+ if(!ownedPets.length){petList.textContent="Пока нет купленных питомцев.";}else{ownedPets.forEach(p=>{const row=document.createElement("div");row.className="savedSkin";const name=document.createElement("span");name.textContent=({cat:"🐱 Кот",dog:"🐶 Собака",parrot:"🦜 Попугай",mouse:"🐭 Мышка",hamster:"🐹 Хомяк"}[p.id]||p.id)+" · скин "+(p.skin||1);const btn=document.createElement("button");btn.textContent=equippedPet===p.id?"Выбран":"Взять";btn.disabled=equippedPet===p.id;btn.onclick=()=>{if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"equipPet",petId:p.id}));};row.append(name,btn);petList.appendChild(row);});}
+ const none=document.createElement("button");none.textContent="Не брать питомца";none.onclick=()=>{if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"equipPet",petId:null}));};petList.appendChild(none);
  const choices=document.getElementById("skinChoices");choices.innerHTML="";
  skinPalette.forEach(([name,color])=>{const b=document.createElement("button");b.textContent=name;b.style.background="#"+color.toString(16).padStart(6,"0");if(color===currentSkinColor)b.classList.add("selected");b.onclick=()=>{currentSkinColor=color;const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);player=makeCharacter(currentSkinColor);player.position.copy(pos);player.rotation.y=rot;refreshProfile();showMessage("Скин изменён!");};choices.appendChild(b);});
  const list=document.getElementById("savedSkins");list.innerHTML="";
@@ -849,8 +852,7 @@ function connect(){
     if(data.type==="welcome"){
       if(data.look){playerLook={...defaultLook,...data.look};localStorage.setItem("md1_player_look",JSON.stringify(playerLook));applyPlayerLook(playerLook);}
       if(data.wallet) updateWallet(data.wallet);
-      ownedPets=data.pets||[];localStorage.setItem("md1_owned_pets",JSON.stringify(ownedPets));inventory=data.inventory||{};refreshProfile();
-      if(ownedPets.length){equippedPet=ownedPets[0].id;updatePetAvatar();}
+      ownedPets=data.pets||[];localStorage.setItem("md1_owned_pets",JSON.stringify(ownedPets));inventory=data.inventory||{};equippedPet=data.equippedPet||null;updatePetAvatar();refreshProfile();
       data.pickups?.forEach(addPickup);
       online=(data.players?.length||0)+1;
       data.players?.forEach(addOther);
@@ -882,8 +884,10 @@ function connect(){
     }
 
     if(data.type==="petEquipped"){
-      equippedPet=data.petId;
-      updatePetAvatar();
+      equippedPet=data.petId||null;
+      if(data.pets)ownedPets=data.pets;
+      updatePetAvatar();refreshProfile();
+      showMessage(equippedPet?"Питомец теперь с тобой!":"Ты гуляешь без питомца.");
     }
 
     if(data.type==="pickupCollected"){
@@ -1159,7 +1163,7 @@ if(!localStorage.getItem("md1_player_look")&&!creatorWasOpened)openCreator();
   if(!sleepStarted){
     roomSleep=Math.max(0,roomSleep-needsDelta*0.06);
   }
-  if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;const progress=Math.min(1,minutes/sleepDurationMinutes);const target=Math.min(100,sleepStartValue+sleepTargetGain);roomSleep=Math.max(roomSleep,Math.min(100,sleepStartValue+(target-sleepStartValue)*progress*nightmareResultFactor));if(progress>=1||roomSleep>=100){sleepStarted=0;nightmareResultFactor=1;localStorage.setItem('md1_room_sleep',String(Math.round(roomSleep)));document.getElementById("sleepInfo").textContent="Сон восстановлен до "+Math.round(roomSleep)+"%!";showMessage("😴 Отдых завершён!");}}
+  if(sleepStarted){const minutes=(Date.now()-sleepStarted)/60000;const progress=Math.min(1,minutes/sleepDurationMinutes);const target=Math.min(100,sleepStartValue+sleepTargetGain);roomSleep=Math.max(roomSleep,Math.min(100,sleepStartValue+(target-sleepStartValue)*progress*nightmareResultFactor));if(progress>=1||roomSleep>=100){sleepStarted=0;nightmareResultFactor=1;localStorage.setItem('md1_room_sleep',String(Math.round(roomSleep)));document.getElementById("sleepInfo").textContent="😴 Сон закончился! Шкала заполнена на "+Math.round(roomSleep)+"%. Можешь выйти из комнаты.";showMessage("😴 Сон закончился! Можешь выйти.");}}
   updateRoomStats();
 
   const nearBattle=!inRoom&&Math.hypot(player.position.x,player.position.z-24)<5.2;
